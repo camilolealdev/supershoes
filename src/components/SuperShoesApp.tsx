@@ -17,17 +17,23 @@ export function SuperShoesApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<ShoeStage | null>(null);
   const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const m = useScrollMap();
 
   useEffect(() => {
     if (!canvasRef.current) return;
-    const stage = new ShoeStage(canvasRef.current);
-    stageRef.current = stage;
+    let stage: ShoeStage | null = null;
+    try {
+      stage = new ShoeStage(canvasRef.current);
+      stageRef.current = stage;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
     const id = setTimeout(() => {
       (window as unknown as { __supershoesReady?: boolean }).__supershoesReady = true;
       setReady(true);
     }, 520);
-    return () => { clearTimeout(id); stage.dispose(); stageRef.current = null; };
+    return () => { clearTimeout(id); stage?.dispose(); stageRef.current = null; };
   }, []);
 
   // Stories: every push of the wheel brings the next photo forward
@@ -49,6 +55,7 @@ export function SuperShoesApp() {
       <ScreenOverlays />
       <BagPanel />
       {!ready && <div className="first-frame-hint">SUPERSHOES · Elige un zapato y te acompaña.</div>}
+      {error && <div className="stage-error">No se pudo iniciar la escena 3D: {error}</div>}
       <Preloader onDone={NOOP} />
     </>
   );
