@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BRAND, SHOES, SCREENS, STORIES, LAYERS, formatCOP } from '@/data/shoes';
+import { BRAND, SHOES, SCREENS, STORIES, LAYERS, formatCOP, birdPhoto, partPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import { useScrollMap } from '@/lib/useScrollMap';
 import { scrollToScreen } from '@/lib/stage';
@@ -99,6 +99,10 @@ export function ScreenOverlays() {
             </li>
           ))}
         </ul>
+        <div className="part-photo">
+          <img src={partPhoto(LAYERS[layer].key)} alt={`Detalle de ${LAYERS[layer].name.toLowerCase()}`} />
+          <span>{LAYERS[layer].name}</span>
+        </div>
         <div className="look-buy">
           <div className="look-price">{formatCOP(shoe.price)}</div>
           <Sizes value={st.size} onChange={st.setSize} />
@@ -142,6 +146,7 @@ export function ScreenOverlays() {
       <section className="overlay-screen ball" style={vis(4)} aria-hidden={m.room !== 4}>
         {picked && (
           <div className="ball-pick-card">
+            <img className="card-photo" src={picked.photo} alt={picked.name} />
             <p className="eyebrow">{picked.bird.toUpperCase()}</p>
             <h2>{picked.name}</h2>
             <p className="dry-line">{picked.line}</p>
@@ -177,6 +182,7 @@ export function ScreenOverlays() {
           </div>
         ) : (
           <div className="portrait-card">
+            <img className="card-photo" src={birdPhoto(st.portrait!)} alt={portraitShoe.bird} />
             <p className="eyebrow">{portraitShoe.bird.toUpperCase()}</p>
             <h2>{portraitShoe.name}</h2>
             <p className="portrait-fact">{portraitShoe.birdFact}</p>
@@ -196,8 +202,7 @@ export function ScreenOverlays() {
         </div>
         <p className="stories-note">Baja por las fotos. Cada una tiene una historia al dorso.</p>
         <div className={`story-card ${st.storyBack ? 'is-back' : ''}`}>
-          <div className="story-face story-front" style={{ background: `linear-gradient(140deg, ${story.color}, #1b1715)` }}>
-            <div className="story-photo-lines" />
+          <div className="story-face story-front" style={{ backgroundImage: `linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.55)), url(${story.photo})` }}>
             <span className="story-caption">{story.caption}</span>
           </div>
           <div className="story-face story-back">

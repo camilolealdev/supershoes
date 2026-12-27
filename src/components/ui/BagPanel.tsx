@@ -29,7 +29,7 @@ export function BagPanel() {
               const shoe = SHOES.find((s) => s.id === item.shoeId)!;
               return (
                 <li key={item.key}>
-                  <div className="bag-dot" style={{ background: shoe.palette.main }} />
+                  <img className="bag-thumb" src={shoe.photo} alt={shoe.name} />
                   <div className="bag-info">
                     <strong>{shoe.name}</strong>
                     <span>Talla {item.size} · {formatCOP(shoe.price)}</span>

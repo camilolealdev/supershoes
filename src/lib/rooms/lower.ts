@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SHOES, STORIES, PORTRAIT_IDS, formatCOP } from '@/data/shoes';
+import { SHOES, STORIES, PORTRAIT_IDS, birdPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import type { StageAPI, Room } from '@/lib/types';
 import {
@@ -329,9 +329,13 @@ export function createPortraitsRoom(api: StageAPI): Room {
     const [posX, posY, scale, shape] = layout[i];
     fg.position.set(posX * api.width, posY * ROOM_H, 0);
 
-    const [c, ctx] = makeCanvas(256, 320);
-    const tex = canvasTexture(c);
-    const filmMat = new THREE.MeshBasicMaterial({ map: tex });
+    const filmMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const loader = new THREE.TextureLoader();
+    loader.load(birdPhoto(id), (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      filmMat.map = tex;
+      filmMat.needsUpdate = true;
+    });
     const film = new THREE.Mesh(new THREE.PlaneGeometry(shape === 'round' ? 1.65 : 1.55, 1.95), filmMat);
     film.position.z = -0.08;
     fg.add(film);
@@ -381,59 +385,8 @@ export function createPortraitsRoom(api: StageAPI): Room {
     fg.add(hit);
 
     group.add(fg);
-    return { id, shoe, fg, c, ctx, tex, build, hit, baseX: posX * api.width, baseY: posY * ROOM_H, baseScale: scale };
+    return { id, shoe, fg, film, build, hit, baseX: posX * api.width, baseY: posY * ROOM_H, baseScale: scale };
   });
-
-  const drawBird = (f: typeof frames[number], t: number) => {
-    const { ctx: x, shoe } = f;
-    const w = 256, h = 320;
-    const g = x.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#c8d6d0');
-    g.addColorStop(0.55, shoe.palette.sun + '55');
-    g.addColorStop(1, '#3b332d');
-    x.fillStyle = g;
-    x.fillRect(0, 0, w, h);
-    // blurred foliage
-    x.globalAlpha = 0.22;
-    for (let i = 0; i < 14; i++) {
-      x.fillStyle = i % 2 ? '#2d5a3d' : '#d9b36c';
-      x.beginPath();
-      x.ellipse((i * 47 + Math.sin(t * 0.3 + i) * 8) % w, (i * 73) % h, 40, 18, i, 0, Math.PI * 2);
-      x.fill();
-    }
-    x.globalAlpha = 1;
-    // stylized bird silhouette
-    const bob = Math.sin(t * 1.4 + shoe.name.length) * 5;
-    x.save();
-    x.translate(128 + Math.sin(t * 0.5) * 6, 150 + bob);
-    x.fillStyle = shoe.palette.main;
-    x.beginPath(); x.ellipse(0, 20, 54, 68, -0.2, 0, Math.PI * 2); x.fill();
-    x.beginPath(); x.arc(6, -58, 32, 0, Math.PI * 2); x.fill();
-    // beak
-    x.fillStyle = shoe.palette.sun;
-    x.beginPath(); x.moveTo(24, -62); x.lineTo(78, -44 + Math.sin(t * 2) * 3); x.lineTo(24, -38); x.closePath(); x.fill();
-    // eye
-    x.fillStyle = '#fff';
-    x.beginPath(); x.arc(16, -66, 6, 0, Math.PI * 2); x.fill();
-    x.fillStyle = '#17120f';
-    x.beginPath(); x.arc(17, -66, 3, 0, Math.PI * 2); x.fill();
-    // wing motion
-    x.fillStyle = shoe.palette.accent;
-    x.save();
-    x.rotate(Math.sin(t * 2.2) * 0.12);
-    x.beginPath(); x.ellipse(-22, 22, 32, 52, -0.35, 0, Math.PI * 2); x.fill();
-    x.restore();
-    x.restore();
-    // film grain / vignette
-    const v = x.createRadialGradient(128, 160, 40, 128, 160, 190);
-    v.addColorStop(0, 'rgba(0,0,0,0)');
-    v.addColorStop(1, 'rgba(0,0,0,0.35)');
-    x.fillStyle = v;
-    x.fillRect(0, 0, w, h);
-    f.tex.needsUpdate = true;
-  };
-
-  let lastDraw = 0;
 
   return {
     group,
@@ -467,12 +420,12 @@ export function createPortraitsRoom(api: StageAPI): Room {
         f.fg.rotation.z = Math.sin(t * 0.7 + i) * 0.015;
         f.fg.visible = !dimmed;
       });
-      if (t - lastDraw > 0.08) {
-        lastDraw = t;
-        frames.forEach((f) => drawBird(f, t));
-      }
+      frames.forEach((f, i) => {
+        f.film.position.x = Math.sin(t * 0.5 + i) * 0.035;
+        f.film.position.y = Math.sin(t * 0.8 + i) * 0.015;
+      });
     },
-    dispose: () => frames.forEach((f) => { f.tex.dispose(); f.build.dispose(); }),
+    dispose: () => frames.forEach((f) => { (f.film.material as THREE.MeshBasicMaterial).map?.dispose(); f.build.dispose(); }),
   };
 }
 
@@ -507,25 +460,15 @@ export function createStoriesRoom(api: StageAPI): Room {
   tissue.position.set(0, 0.72, -0.15);
   box.add(tissue);
 
-  const cards = STORIES.map((_, i) => {
-    const [c, x] = makeCanvas(256, 320);
-    x.fillStyle = '#ffffff';
-    x.fillRect(0, 0, 256, 320);
-    const g = x.createLinearGradient(0, 24, 256, 270);
-    g.addColorStop(0, STORIES[i].color);
-    g.addColorStop(1, '#1b1715');
-    x.fillStyle = g;
-    x.fillRect(18, 20, 220, 232);
-    x.globalAlpha = 0.25;
-    for (let k = 0; k < 12; k++) {
-      x.fillStyle = k % 2 ? '#ffffff' : '#000000';
-      x.fillRect(18 + (k * 37) % 210, 20 + (k * 61) % 220, 60, 4);
-    }
-    x.globalAlpha = 1;
-    const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.9, 2.4),
-      new THREE.MeshBasicMaterial({ map: canvasTexture(c), side: THREE.DoubleSide }),
-    );
+  const loader = new THREE.TextureLoader();
+  const cards = STORIES.map((s, i) => {
+    const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide });
+    loader.load(s.photo, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      mat.map = tex;
+      mat.needsUpdate = true;
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.4), mat);
     mesh.position.set((i - 2.5) * 0.55, 1.35, -0.6 - Math.abs(i - 2.5) * 0.15);
     mesh.rotation.z = (i - 2.5) * -0.06;
     box.add(mesh);

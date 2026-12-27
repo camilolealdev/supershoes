@@ -51,6 +51,15 @@ Abre `http://localhost:3000`. `npm run build` compila para producción.
 
 ## Créditos
 
-Concepto y estructura narrativa inspirados en **Roost** (`alagappan567/shoe-showcase`, documentación abierta). Modelos, aves ilustradas y texturas generados proceduralmente para esta demo; sin materiales de terceros incorporados.
+Concepto y estructura narrativa inspirados en **Roost** (`alagappan567/shoe-showcase`, documentación abierta). Geometría y texturas 3D generadas por código; fotografías generadas por IA para esta demo; sin materiales de terceros incorporados.
+
+## Imágenes
+
+- `public/images/shoes/` — 13 fotos de producto (una por zapato).
+- `public/images/birds/` — 5 retratos de aves para «Retratos de familia».
+- `public/images/stories/` — 6 fotografías para «Historias».
+- `public/images/parts/` — 5 detalles de las capas del zapato para «Mira».
+
+Todas son fotografías generadas por IA (estudio / editorial) para esta demo, sin materiales de terceros incorporados.
 
 `SUPERSHOES · Hecho para caminar, no para posar.`

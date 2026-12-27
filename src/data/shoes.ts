@@ -21,6 +21,7 @@ export interface Shoe {
   price: number; // COP
   headline: [string, string];
   line: string;
+  photo: string;
   palette: ShoePalette;
   birdFact?: string;
   birdColor?: string;
@@ -50,7 +51,7 @@ export const SCREENS = [
 
 export type ScreenId = (typeof SCREENS)[number]['id'];
 
-export const SHOES: Shoe[] = [
+export const SHOES: Shoe[] = ([
   {
     id: 'cardenal',
     name: 'Cardenal',
@@ -245,17 +246,19 @@ export const SHOES: Shoe[] = [
       plate: '#fde047', headline: '#ca8a04', sun: '#facc15', room: '#1c1806',
     },
   },
-];
+] as Omit<Shoe, 'photo'>[]).map((s) => ({ ...s, photo: `/images/shoes/${s.id}.webp` }));
 
 export interface Story {
   title: string;
   body: string;
   color: string;
-  photo: string; // CSS gradient/photo treatment
+  photo: string;
   caption: string;
 }
 
-export const STORIES: Story[] = [
+const STORY_FILES = ['mojados', 'cordones', 'talon', 'congelador', 'suela', 'cepillo'];
+
+export const STORIES: Story[] = ([
   {
     title: 'Los mojados quieren periódico',
     body: 'No los pongas al sol ni pegados al horno: el calor deforma el cuero. Rellénalos con periódico arrugado, cámbialo a los 30 minutos y déjalos secar a la sombra, con la lengua abierta.',
@@ -298,9 +301,12 @@ export const STORIES: Story[] = [
     photo: 'stone',
     caption: 'Después del paseo',
   },
-];
+]).map((s, i) => ({ ...s, photo: `/images/stories/${STORY_FILES[i]}.webp` }));
 
 export const PORTRAIT_IDS = ['flamenco', 'guacamaya', 'tucan', 'condor', 'cardenal'];
+
+export const birdPhoto = (id: string): string => `/images/birds/${id}.webp`;
+export const partPhoto = (key: string): string => `/images/parts/${key}.webp`;
 
 export const LAYERS = [
   { key: 'upper', name: 'Corte', desc: 'Lo que se ve. Cosido para aguantar el trato.' },
