@@ -234,6 +234,33 @@ function makeTexture(shoe: Shoe): THREE.CanvasTexture {
   return tex;
 }
 
+let grainMap: THREE.CanvasTexture | null = null;
+function getGrainMap(): THREE.CanvasTexture {
+  if (grainMap) return grainMap;
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 118 + Math.round((Math.random() - 0.5) * 70);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  // fine leather pores
+  ctx.globalAlpha = 0.35;
+  for (let k = 0; k < 900; k++) {
+    ctx.fillStyle = k % 2 ? '#ffffff' : '#000000';
+    ctx.beginPath();
+    ctx.arc(Math.random() * 256, Math.random() * 256, 0.8 + Math.random() * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  grainMap = new THREE.CanvasTexture(c);
+  grainMap.wrapS = grainMap.wrapT = THREE.RepeatWrapping;
+  grainMap.repeat.set(4, 3);
+  return grainMap;
+}
+
 function tube(points: THREE.Vector3[], radius: number, material: THREE.Material, seg = 14): THREE.Mesh {
   const curve = new THREE.CatmullRomCurve3(points);
   return new THREE.Mesh(new THREE.TubeGeometry(curve, seg, radius, 6, false), material);
@@ -277,20 +304,29 @@ export function createShoe(shoe: Shoe, detail: 'full' | 'light' = 'full'): ShoeB
   const geos = baseGeometries(shoe);
   const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
 
-  const upperMat = new THREE.MeshStandardMaterial({
+  const grain = detail === 'full' ? getGrainMap() : null;
+  const upperMat = new THREE.MeshPhysicalMaterial({
     color: detail === 'light' ? shoe.palette.main : '#ffffff',
     map: detail === 'full' ? makeTexture(shoe) : null,
-    roughness: 0.62,
-    metalness: 0.04,
+    bumpMap: grain,
+    bumpScale: 0.022,
+    roughness: 0.48,
+    metalness: 0.02,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.46,
   });
   const soleMat = new THREE.MeshStandardMaterial({
-    color: shoe.palette.sole, roughness: 0.75, metalness: 0.02,
+    color: shoe.palette.sole,
+    bumpMap: grain,
+    bumpScale: 0.012,
+    roughness: 0.72,
+    metalness: 0.02,
   });
   const accentMat = new THREE.MeshStandardMaterial({
     color: shoe.palette.accent, roughness: 0.72,
   });
   const sockMat = new THREE.MeshStandardMaterial({
-    color: shoe.palette.main, roughness: 0.9,
+    color: shoe.palette.main, bumpMap: grain, bumpScale: 0.015, roughness: 0.86,
   });
   const footbedMat = new THREE.MeshStandardMaterial({
     color: '#f3eee4', roughness: 0.88,
@@ -475,6 +511,9 @@ export function createShoe(shoe: Shoe, detail: 'full' | 'light' = 'full'): ShoeB
     springs.visible = open;
   };
   showLayers(0);
+  group.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
 
   return {
     group,

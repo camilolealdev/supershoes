@@ -52,6 +52,10 @@ export function ScreenOverlays() {
           </div>
           <p className="dry-line">{shoe.line}</p>
         </div>
+        <div className="photo-inset">
+          <img src={shoe.photo} alt={`${shoe.name}, foto real del modelo`} />
+          <span>FOTO REAL · {shoe.name.toUpperCase()} · {formatCOP(shoe.price)}</span>
+        </div>
         <div className="pick-dots">
           <button onClick={() => st.setActiveShoe(st.activeShoe - 1)} aria-label="Anterior">←</button>
           {SHOES.map((s, i) => (
@@ -124,6 +128,10 @@ export function ScreenOverlays() {
           <button className="pill black small" onClick={() => st.addToBag(st.lineFront, st.size)}>Empacar {lineShoe.name}</button>
         </div>
         <div className="line-desc">{lineShoe.line}</div>
+        <div className="photo-inset line-photo">
+          <img src={lineShoe.photo} alt={`${lineShoe.name}, foto real del modelo`} />
+          <span>FOTO REAL · {lineShoe.name.toUpperCase()}</span>
+        </div>
         <div className="dial">
           <span>FILA</span>
           <input

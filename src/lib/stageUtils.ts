@@ -227,13 +227,27 @@ export function createWetFloor(): {
 /** Lightweight studio light rig attached to the camera. */
 export function createLightRig(camera: THREE.PerspectiveCamera): THREE.Group {
   const rig = new THREE.Group();
-  const key = new THREE.DirectionalLight(0xfff8ef, 2.5);
-  key.position.set(4, 6, 9);
-  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.9);
+  const key = new THREE.DirectionalLight(0xfff6ea, 2.9);
+  key.position.set(4.5, 7, 10);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -9;
+  key.shadow.camera.right = 9;
+  key.shadow.camera.top = 7;
+  key.shadow.camera.bottom = -7;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 32;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  const target = new THREE.Object3D();
+  target.position.set(0, 0, -11);
+  rig.add(target);
+  key.target = target;
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.85);
   fill.position.set(-6, 2, 6);
-  const rim = new THREE.DirectionalLight(0xffffff, 0.7);
-  rim.position.set(1, -2, -6);
-  rig.add(key, fill, rim, new THREE.AmbientLight(0xffffff, 0.55));
+  const rim = new THREE.DirectionalLight(0xffffff, 0.9);
+  rim.position.set(1, -2, -8);
+  rig.add(key, fill, rim, new THREE.AmbientLight(0xffffff, 0.42));
   camera.add(rig);
   return rig;
 }

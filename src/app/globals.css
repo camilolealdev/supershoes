@@ -325,6 +325,15 @@ button { cursor: pointer; }
 .bag-list li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0eee9; }
 .bag-thumb { width: 56px; height: 44px; object-fit: cover; border-radius: 4px; flex: none; background: #f4f2ee; }
 .card-photo { width: 100%; height: 130px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 14px; }
+.photo-inset {
+  position: absolute; left: 4.5vw; bottom: 26px;
+  width: 152px; background: #fff; padding: 6px 6px 8px;
+  border-radius: 4px; transform: rotate(-2deg);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+}
+.photo-inset img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; border-radius: 2px; }
+.photo-inset span { display: block; font-family: var(--wide); font-size: 8px; letter-spacing: 0.03em; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line-photo { left: auto; right: 4.5vw; bottom: 112px; width: 124px; transform: rotate(2deg); box-shadow: 0 10px 24px rgba(0,0,0,0.1); }
 .part-photo {
   position: absolute; left: 4.5vw; bottom: 8vh;
   width: 150px; background: #fff; padding: 6px; border-radius: 6px;
@@ -379,6 +388,7 @@ button { cursor: pointer; }
   .look-buy { top: auto; bottom: 20px; left: 20px; right: 20px; text-align: left; }
   .look-buy .sizes { justify-content: flex-start; }
   .part-photo { top: 10vh; right: 20px; bottom: auto; left: auto; width: 96px; }
+  .photo-inset { display: none; }
   .card-photo { height: 96px; }
   .sizes button { width: 36px; height: 36px; }
   .line-buy { bottom: 20px; left: 20px; }
