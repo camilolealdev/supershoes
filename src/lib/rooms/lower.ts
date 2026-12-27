@@ -86,19 +86,25 @@ export function createWalkRoom(api: StageAPI): Room {
       const idx = st.chosenShoe;
       const shoe = SHOES[idx];
       if (idx !== lastShoe) {
-        pair.forEach((p) => {
-          p.group.traverse((o) => {
-            if ((o as THREE.Mesh).isMesh) {
-              const m = o as THREE.Mesh;
-              if (m.material && (m.material as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
-                const mm = m.material as THREE.MeshStandardMaterial;
-                if (mm.map) mm.color.set('#ffffff');
-                else if (mm.color.getHexString() !== '191513') mm.color.set(shoe.palette.main);
-              }
-            }
-          });
+        pair.forEach((p, i) => {
+          group.remove(p.group);
+          p.dispose();
+          pair[i] = createShoe(shoe, 'full');
+          pair[i].group.scale.x = i === 0 ? 1 : -1;
+          group.add(pair[i].group);
         });
-        footMat.color.set(shoe.palette.main);
+        // fc / fctx rebuilt with the new shoe colour
+        fctx.clearRect(0, 0, 128, 256);
+        fctx.fillStyle = shoe.palette.main;
+        fctx.beginPath();
+        fctx.ellipse(64, 150, 34, 72, 0, 0, Math.PI * 2);
+        fctx.fill();
+        for (let k = -2; k <= 2; k++) {
+          fctx.beginPath();
+          fctx.ellipse(64 + k * 16, 66 - Math.abs(k) * 6, 6, 16, k * 0.18, 0, Math.PI * 2);
+          fctx.fill();
+        }
+        footTex.needsUpdate = true;
         paintWord.setWord('CAMINA', shoe.palette.main);
         paintMat.uniforms.uMap.value = (paintWord.mesh.material as THREE.MeshBasicMaterial).map;
         lastShoe = idx;
@@ -589,6 +595,7 @@ export function createNestRoom(api: StageAPI): Room {
   let grabPrev = new THREE.Vector3();
   let grabVel = new THREE.Vector3();
   let dropCount = 0;
+  let lastNestDrop = 0;
 
   const initPhysics = async () => {
     if (loading || world) return;
@@ -678,8 +685,10 @@ export function createNestRoom(api: StageAPI): Room {
       if (!active && cam < 5) return;
       if (cam > 5.2) void initPhysics();
       const st = useShop.getState();
-      if (st.nestDrop > dropCount && world) {
-        while (dropCount < Math.min(st.nestDrop, COUNT)) spawnOne(dropCount);
+      if (st.nestDrop > lastNestDrop && world) {
+        const add = st.nestDrop - lastNestDrop;
+        lastNestDrop = st.nestDrop;
+        for (let k = 0; k < add && dropCount < COUNT; k++) spawnOne(dropCount);
       }
       if (!world || !R) return;
       if (readyAt < 0) readyAt = t;

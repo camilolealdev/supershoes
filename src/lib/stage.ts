@@ -230,7 +230,7 @@ export class ShoeStage {
     } else {
       Object.values(hero.parts).forEach((p) => { p.position.x = 0; });
     }
-    this.heroShadow.position.set(this.heroRoot.position.x, -h * 0.31, -0.6);
+    this.heroShadow.position.set(this.heroRoot.position.x, -m.cam * h - h * 0.31, -0.6);
     this.heroShadow.scale.setScalar(scale * 0.95);
   }
 
