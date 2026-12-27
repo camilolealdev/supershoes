@@ -145,7 +145,7 @@ export function createWalkRoom(api: StageAPI): Room {
         const x = -api.width * 0.44 + i * (api.width * 0.075);
         m.position.set(x, -ROOM_H * 0.44, -0.8);
         m.rotation.z = (i % 2 ? -1 : 1) * 0.08;
-        m.material.opacity = 0.55;
+        (m.material as THREE.MeshBasicMaterial).opacity = 0.55;
       });
       paintMat.uniforms.uPaint.value = clamp((stepsCurrent / 8) * 1.05, 0, 1);
       useShop.getState().setStepIndex(Math.floor(stepsCurrent));
