@@ -29,14 +29,14 @@ Tienda 3D de una sola página, en español y con precios en pesos colombianos (C
 
 Next.js 15 · React 19 · three.js (directo) · GSAP · Lenis · Rapier · zustand · CSS plano.
 
-Los trece modelos 3D se generan por código (`src/lib/shoeGeometry.ts`) a partir de una horma paramétrica común y texturas de lienzo, con tres cortes (bota, alta, baja), seis patrones y versiones completa/ligera. No hay archivos externos que descargar ni backend.
+Los productos se muestran con sus fotografías reales recortadas con transparencia (generadas sobre fondo magenta y recortadas por clave de color, ver `scripts/keyout.mjs`): el zapato «héroe» viaja entre pantallas como plano de foto en tres.js, igual que en la Fila, en el paseo, en la Bola y en el Nido. No hay backend.
 
 ## Arquitectura
 
 - `src/data/shoes.ts` — catálogo, paletas, precios COP, titulares, historias, datos de aves.
 - `src/store/useShop.ts` — tienda zustand (zapato elegido, talla, bolso, pantalla, filtros).
 - `src/lib/stage.ts` — un único `WebGLRenderer`, cámara que recorre las habitaciones en una columna vertical, Lenis + GSAP ticker, zapato «héroe» anclado a la cámara para el vuelo entre pantallas.
-- `src/lib/shoeGeometry.ts` — geometría procedural de zapato en cinco piezas separadas (posibilita la vista explotada).
+- `public/images/` — fotos de producto, aves, historias y capas; los `*-cut.webp` son los recortes transparentes usados en escena.
 - `src/lib/rooms/` — las ocho habitaciones; solo se dibujan las una o dos visibles.
 - `src/components/ui/` — precarga, menú en alambre con pajarraco, panel del bolso y capas HTML de cada pantalla.
 
@@ -51,7 +51,7 @@ Abre `http://localhost:3000`. `npm run build` compila para producción.
 
 ## Créditos
 
-Concepto y estructura narrativa inspirados en **Roost** (`alagappan567/shoe-showcase`, documentación abierta). Geometría y texturas 3D generadas por código; fotografías generadas por IA para esta demo; sin materiales de terceros incorporados.
+Concepto y estructura narrativa inspirados en **Roost** (`alagappan567/shoe-showcase`, documentación abierta). Fotografías generadas por IA para esta demo, recortadas transparentes para la escena 3D; sin materiales de terceros incorporados.
 
 ## Imágenes
 

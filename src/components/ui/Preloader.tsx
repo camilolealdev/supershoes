@@ -27,6 +27,9 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     const shorten = (window as unknown as { __supershoesReady?: boolean }).__supershoesReady;
 
     let raf = 0;
+    let navTX: number | null = null;
+    let navTY = 32;
+    let navScale = 0.16;
     const draw = (now: number) => {
       const t = (now - start) / 1000;
       ctx.clearRect(0, 0, W, H);
@@ -34,9 +37,9 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#17120f';
 
-      // target: nav logo position
-      const navX = 66;
-      const navY = 38;
+      // target: the real nav logo (same mark) position, measured on first flip frame
+      const navX = navTX ?? 66;
+      const navY = navTY;
       const ready = (window as unknown as { __supershoesReady?: boolean }).__supershoesReady ?? shorten;
       const walkStart = 1.05;
       const flipStart = 1.45;
@@ -75,36 +78,50 @@ export function Preloader({ onDone }: { onDone: () => void }) {
           y -= Math.sin(step * Math.PI) * 10;
         }
         if (t >= flipStart && ready) {
+          if (navTX === null) {
+            const r = document.querySelector('.brand-logo')?.getBoundingClientRect();
+            if (r) {
+              navTX = r.left + r.width / 2;
+              navTY = r.top + r.height / 2;
+              navScale = Math.max(0.12, r.width / 360);
+            } else {
+              navTX = 66;
+            }
+          }
           const f = Math.min(1, (t - flipStart) / 0.65);
           const e = f * f * (3 - 2 * f);
-          x = lerp(cx - 30, navX, e);
-          y = lerp(cy, navY, e);
-          scale = lerp(1, 0.16, e);
+          x = lerp(cx - 30, navTX, e);
+          y = lerp(cy, navTY, e);
+          scale = lerp(1, navScale, e);
           rot = -Math.PI * 2 * e;
           alpha = f > 0.85 ? 1 - (f - 0.85) / 0.15 : 1;
         }
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.translate(x, y);
-        ctx.rotate(rot);
+        ctx.translate(x, y + bend * 6);
+        ctx.rotate(rot + bend * 0.4);
         ctx.scale(scale, scale);
-        // sole outline bending at the ball of the foot
+        // same logo geometry as BrandLogo (210x60), drawn at 360 units wide
+        ctx.scale(360 / 210, 360 / 210);
+        ctx.translate(-105, -30);
         ctx.beginPath();
-        ctx.moveTo(-175, 36);
-        ctx.bezierCurveTo(-120, 66 + bend * 40, 90, 68 - bend * 30, 185, 24);
-        ctx.lineTo(172, 10);
-        ctx.bezierCurveTo(60, 44 - bend * 20, -100, 44 + bend * 30, -168, 20);
+        ctx.moveTo(6, 42);
+        ctx.bezierCurveTo(40, 54, 130, 58, 196, 34);
+        ctx.lineTo(190, 24);
+        ctx.bezierCurveTo(124, 44, 48, 42, 12, 32);
         ctx.closePath();
         ctx.fill();
-        // logo letters forming a shoe
         ctx.save();
-        ctx.translate(0, -12 + bend * 10);
-        ctx.transform(1, 0, -0.18 + bend * 0.3, 1, 0, 0);
-        ctx.font = '900 56px "Anton", Impact, sans-serif';
+        ctx.translate(102, 0);
+        ctx.transform(1, 0, -0.176, 1, 0, 0);
+        ctx.font = '31px "Anton", Impact, sans-serif';
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.globalAlpha = build;
-        ctx.fillText('SUPERSHOES', 0, 0);
+        ctx.textBaseline = 'alphabetic';
+        const tw = ctx.measureText('SUPERSHOES').width || 168;
+        ctx.scale(168 / tw, 1);
+        ctx.translate(-102, 0);
+        ctx.globalAlpha = alpha * build;
+        ctx.fillText('SUPERSHOES', 102, 34);
         ctx.restore();
         ctx.restore();
       }

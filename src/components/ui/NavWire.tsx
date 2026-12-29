@@ -8,10 +8,16 @@ import { scrollToScreen } from '@/lib/stage';
 
 export function BrandLogo({ color = '#17120f' }: { color?: string }) {
   return (
-    <svg viewBox="0 0 180 62" className="brand-logo" role="img" aria-label="Supershoes">
-      <path d="M8 44 C28 56 118 60 170 39 L163 31 C110 49 32 45 12 34 Z" fill={color} />
-      <text x="88" y="34" textAnchor="middle" fill={color} fontFamily="Anton, Impact, sans-serif" fontSize="27" letterSpacing="-1.4" transform="skewX(-12) translate(18,0)">SUPERSHOES</text>
-      <path d="M134 14 L140 4 M143 16 L152 8 M151 19 L162 14" stroke={color} strokeWidth="3" strokeLinecap="round" />
+    <svg viewBox="0 0 210 60" className="brand-logo" role="img" aria-label="Supershoes">
+      <text
+        x="102" y="34" textAnchor="middle" fill={color}
+        fontFamily="Anton, Impact, sans-serif" fontSize="31"
+        textLength="168" lengthAdjust="spacingAndGlyphs"
+        transform="translate(102 0) skewX(-10) translate(-102 0)"
+      >
+        SUPERSHOES
+      </text>
+      <path d="M6 42 C40 54 130 58 196 34 L190 24 C124 44 48 42 12 32 Z" fill={color} />
     </svg>
   );
 }
@@ -60,9 +66,9 @@ export function NavWire() {
       </button>
 
       <svg className="nav-svg" viewBox="0 0 1500 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d={wirePath} fill="none" stroke={color} strokeWidth="1.6" opacity="0.75" />
-        <line x1="0" y1="28" x2="100" y2="28" stroke={color} strokeWidth="1.6" opacity="0.75" />
-        <line x1="1440" y1="28" x2="1500" y2="28" stroke={color} strokeWidth="1.6" opacity="0.75" />
+        <path d={wirePath} fill="none" stroke={color} strokeWidth="1.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
+        <line x1="0" y1="28" x2="100" y2="28" stroke={color} strokeWidth="1.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
+        <line x1="1440" y1="28" x2="1500" y2="28" stroke={color} strokeWidth="1.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
       </svg>
 
       <nav className="nav-words" aria-label="Secciones">
@@ -70,7 +76,7 @@ export function NavWire() {
           <button
             key={s.id}
             className={`nav-word ${active === i ? 'active' : ''}`}
-            style={{ color }}
+            style={{ color, left: `calc(8% + ${i} * (80% / 7))` }}
             onClick={() => { setMenuOpen(false); scrollToScreen(i); }}
           >
             {s.label}
@@ -81,8 +87,8 @@ export function NavWire() {
       <div
         className="nav-bird"
         style={{
-          left: `${8 + (active / 7) * 80}%`,
-          transform: `translateX(-50%) translateY(${-Math.sin(pluck * Math.PI) * 12}px)`,
+          left: `calc(8% + ${active} * (80% / 7))`,
+          transform: `translateX(-50%) translateY(${-Math.sin(pluck * Math.PI) * 8}px)`,
         }}
       >
         <Bird />

@@ -224,6 +224,27 @@ export function createWetFloor(): {
   };
 }
 
+/** Unlit photo cutout plane so the product looks exactly like its real photograph. */
+export function createPhotoPlane(url: string, w = 1, h = 0.75): THREE.Mesh {
+  const geo = new THREE.PlaneGeometry(w, h);
+  const mat = new THREE.MeshBasicMaterial({
+    transparent: true,
+    alphaTest: 0.02,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 4;
+  mesh.visible = false;
+  new THREE.TextureLoader().load(url, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    mat.map = tex;
+    mat.needsUpdate = true;
+    mesh.visible = true;
+  });
+  return mesh;
+}
+
 /** Lightweight studio light rig attached to the camera. */
 export function createLightRig(camera: THREE.PerspectiveCamera): THREE.Group {
   const rig = new THREE.Group();

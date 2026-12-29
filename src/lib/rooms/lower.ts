@@ -4,9 +4,8 @@ import { useShop } from '@/store/useShop';
 import type { StageAPI, Room } from '@/lib/types';
 import {
   ROOM_H, createBackdrop, createContactShadow, createBigWord, makeCanvas, canvasTexture,
-  clamp, lerp, smooth,
+  createPhotoPlane, clamp, lerp, smooth,
 } from '@/lib/stageUtils';
-import { createShoe, createShoeSilhouette } from '@/lib/shoeGeometry';
 
 /** Room 3 — Camina: a pair walks by itself in whole steps, painting the letters. */
 export function createWalkRoom(api: StageAPI): Room {
@@ -36,13 +35,9 @@ export function createWalkRoom(api: StageAPI): Room {
   paintWord.mesh.material = paintMat;
   group.add(word.mesh, paintWord.mesh);
 
-  const pair = [createShoe(SHOES[0], 'full'), createShoe(SHOES[0], 'full')];
-  pair[1].group.scale.x = -1;
+  const pair = [createPhotoPlane(SHOES[0].cutPhoto, 2.8, 2.1), createPhotoPlane(SHOES[0].cutPhoto, 2.8, 2.1)];
   const shadows = [createContactShadow(0.45), createContactShadow(0.45)];
-  pair.forEach((p, i) => {
-    p.group.scale.multiplyScalar(0.95);
-    group.add(p.group, shadows[i]);
-  });
+  pair.forEach((p, i) => group.add(p, shadows[i]));
 
   // footprint texture (bird foot + sole print)
   const [fc, fctx] = makeCanvas(128, 256);
@@ -87,11 +82,11 @@ export function createWalkRoom(api: StageAPI): Room {
       const shoe = SHOES[idx];
       if (idx !== lastShoe) {
         pair.forEach((p, i) => {
-          group.remove(p.group);
-          p.dispose();
-          pair[i] = createShoe(shoe, 'full');
-          pair[i].group.scale.x = i === 0 ? 1 : -1;
-          group.add(pair[i].group);
+          group.remove(p);
+          const m = p.material as THREE.MeshBasicMaterial;
+          m.map?.dispose(); m.dispose(); p.geometry.dispose();
+          pair[i] = createPhotoPlane(shoe.cutPhoto, 2.8, 2.1);
+          group.add(pair[i]);
         });
         // fc / fctx rebuilt with the new shoe colour
         fctx.clearRect(0, 0, 128, 256);
@@ -130,10 +125,10 @@ export function createWalkRoom(api: StageAPI): Room {
         const lift = Math.max(0, Math.sin(phase)) * 0.22;
         const strideLift = Math.abs(swing) * 0.16;
         const jumpY = Math.sin(jump * Math.PI) * 0.75;
-        p.group.position.set(baseX + (i === 0 ? 0 : stride * 0.85) + swing * 0.22, baseY + lift + strideLift + jumpY, i === 0 ? 0.35 : -0.25);
-        p.group.rotation.set(0, -0.12, -Math.cos(phase) * 0.14 + swing * 0.06);
-        p.group.scale.set(sc * (i === 0 ? 1 : -1), sc, sc);
-        shadows[i].position.set(p.group.position.x, baseY - 0.28, p.group.position.z - 0.1);
+        p.position.set(baseX + (i === 0 ? 0 : stride * 0.85) + swing * 0.22, baseY + lift + strideLift + jumpY, i === 0 ? 0.35 : -0.25);
+        p.rotation.z = -Math.cos(phase) * 0.12 + swing * 0.05;
+        p.scale.set(sc * (i === 0 ? 1 : -1), sc, 1);
+        shadows[i].position.set(p.position.x, baseY - 0.28, p.position.z - 0.1);
         shadows[i].scale.setScalar(sc * (1 - lift * 0.5));
       });
 
@@ -151,7 +146,10 @@ export function createWalkRoom(api: StageAPI): Room {
       useShop.getState().setStepIndex(Math.floor(stepsCurrent));
     },
     dispose: () => {
-      pair.forEach((p) => p.dispose());
+      pair.forEach((p) => {
+        const m = p.material as THREE.MeshBasicMaterial;
+        m.map?.dispose(); m.dispose(); p.geometry.dispose();
+      });
       word.dispose(); paintWord.dispose(); paintMat.dispose();
       footTex.dispose(); footMat.dispose(); footGeo.dispose();
     },
@@ -181,11 +179,25 @@ export function createBallRoom(api: StageAPI): Room {
   group.add(bg);
 
   const COUNT = 130;
-  const geo = createShoeSilhouette();
-  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.58, metalness: 0.04 });
-  const inst = new THREE.InstancedMesh(geo, mat, COUNT);
-  inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  group.add(inst);
+  const PER = COUNT / SHOES.length;
+  const planeGeo = new THREE.PlaneGeometry(2.6, 1.95);
+  const insts = SHOES.map((s, idx) => {
+    const mat = new THREE.MeshBasicMaterial({
+      transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false,
+    });
+    const im = new THREE.InstancedMesh(planeGeo, mat, PER);
+    im.visible = false;
+    new THREE.TextureLoader().load(s.cutPhoto, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      mat.map = tex;
+      mat.needsUpdate = true;
+      im.visible = true;
+    });
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    im.userData.shoeIndex = idx;
+    group.add(im);
+    return im;
+  });
 
   const entries = Array.from({ length: COUNT }, (_, i) => {
     const phi = Math.acos(1 - 2 * (i + 0.5) / COUNT);
@@ -196,11 +208,10 @@ export function createBallRoom(api: StageAPI): Room {
     const col = i % 12;
     const row = Math.floor(i / 12);
     const wall = new THREE.Vector3((col - 5.5) * 0.72, (3.5 - row) * 0.66, 0);
-    return { sphere, wall, shoeIndex: i % SHOES.length, scale: 0.28 };
+    return { sphere, wall, shoeIndex: i % SHOES.length, local: Math.floor(i / SHOES.length), scale: 0.28 };
   });
 
   const dummy = new THREE.Object3D();
-  const c = new THREE.Color();
   let k = 0;
   let rotY = 0;
   let rotX = 0;
@@ -208,7 +219,7 @@ export function createBallRoom(api: StageAPI): Room {
   let wallOffY = 0;
   let filterFade = 0;
   let lastFilter = 'todo';
-  let pickedBuild: ReturnType<typeof createShoe> | null = null;
+  let pickedBuild: THREE.Mesh | null = null;
   let pickedIndex: number | null = -1;
 
   const pickedGroup = new THREE.Group();
@@ -235,11 +246,8 @@ export function createBallRoom(api: StageAPI): Room {
       const st = useShop.getState();
       if (st.ballPick !== null) return;
       api.raycaster.setFromCamera(new THREE.Vector2(nx * 2 - 1, -(ny * 2 - 1)), api.camera);
-      const hits = api.raycaster.intersectObject(inst);
-      if (hits.length && hits[0].instanceId !== undefined) {
-        const idx = entries[hits[0].instanceId].shoeIndex;
-        api.setBallPick(idx);
-      }
+      const hits = api.raycaster.intersectObjects(insts);
+      if (hits.length) api.setBallPick(hits[0].object.userData.shoeIndex as number);
     },
     pointerMove: (_nx, _ny, down) => {
       if (!down) return;
@@ -270,41 +278,44 @@ export function createBallRoom(api: StageAPI): Room {
         const wy = ((e.wall.y + wallOffY + 2.4) % 5 + 5) % 5 - 2.4;
         const wallP = new THREE.Vector3(wx * sc, wy * sc, 0);
         dummy.position.lerpVectors(p, wallP, k);
-        dummy.rotation.set(
-          lerp(-0.35 + Math.sin(t + i) * 0.04, 0, k),
-          lerp(Math.atan2(p.x, p.z + 0.001) + Math.PI / 2, 0, k),
-          0,
-        );
+        dummy.rotation.set(0, 0, lerp(-0.12 + Math.sin(t + i) * 0.03, 0, k));
         const fade = ok ? 1 : Math.max(0.08, 1 - filterFade);
-        dummy.scale.setScalar(e.scale * sc * fade * (1 + filterFade * (ok ? 0.08 : -0.2)));
+        dummy.scale.setScalar(e.scale * sc * 1.15 * fade * (1 + filterFade * (ok ? 0.08 : -0.2)));
         dummy.updateMatrix();
-        inst.setMatrixAt(i, dummy.matrix);
-        c.set(st.ballPick === e.shoeIndex ? '#ffffff' : ok ? SHOES[e.shoeIndex].palette.main : '#c9c9c9');
-        inst.setColorAt(i, c);
+        insts[e.shoeIndex].setMatrixAt(e.local, dummy.matrix);
       }
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      insts.forEach((im) => { im.instanceMatrix.needsUpdate = true; });
 
       const pick = st.ballPick;
       if (pick !== pickedIndex) {
-        if (pickedBuild) { pickedGroup.remove(pickedBuild.group); pickedBuild.dispose(); }
-        pickedIndex = pick;
-        pickedBuild = pick === null ? null : createShoe(SHOES[pick], 'full');
         if (pickedBuild) {
-          pickedBuild.group.scale.setScalar(sc * 1.65);
-          pickedGroup.add(pickedBuild.group);
+          pickedGroup.remove(pickedBuild);
+          const m = pickedBuild.material as THREE.MeshBasicMaterial;
+          m.map?.dispose(); m.dispose(); pickedBuild.geometry.dispose();
         }
+        pickedIndex = pick;
+        pickedBuild = pick === null ? null : createPhotoPlane(SHOES[pick].cutPhoto, 3.4, 2.55);
+        if (pickedBuild) pickedGroup.add(pickedBuild);
       }
       pickedGroup.visible = pick !== null;
       if (pick !== null) {
         pickedGroup.position.set(0, -ROOM_H * 0.04, 2.2);
-        pickedGroup.rotation.y = Math.sin(t * 0.6) * 0.35;
+        pickedGroup.scale.setScalar(sc * 1.15);
+        pickedGroup.rotation.z = Math.sin(t * 0.6) * 0.04;
       }
     },
     dispose: () => {
-      geo.dispose(); mat.dispose(); bgTex.dispose();
+      planeGeo.dispose();
+      insts.forEach((im) => {
+        const m = im.material as THREE.MeshBasicMaterial;
+        m.map?.dispose(); m.dispose();
+      });
+      bgTex.dispose();
       (bg.material as THREE.Material).dispose(); bg.geometry.dispose();
-      pickedBuild?.dispose();
+      if (pickedBuild) {
+        const m = pickedBuild.material as THREE.MeshBasicMaterial;
+        m.map?.dispose(); m.dispose(); pickedBuild.geometry.dispose();
+      }
     },
   };
 }
@@ -369,11 +380,9 @@ export function createPortraitsRoom(api: StageAPI): Room {
     wire.position.set(0, 1.52, -0.02);
     fg.add(wire);
 
-    const build = createShoe(shoe, 'light');
-    build.group.scale.setScalar(0.58);
-    build.group.position.set(0.05, -1.16, 0.5);
-    build.group.rotation.y = -0.22;
-    fg.add(build.group);
+    const build = createPhotoPlane(shoe.cutPhoto, 1.65, 1.24);
+    build.position.set(0.05, -1.02, 0.5);
+    fg.add(build);
 
     const shadow = createContactShadow(0.35);
     shadow.position.set(0.05, -1.32, 0.3);
@@ -425,7 +434,12 @@ export function createPortraitsRoom(api: StageAPI): Room {
         f.film.position.y = Math.sin(t * 0.8 + i) * 0.015;
       });
     },
-    dispose: () => frames.forEach((f) => { (f.film.material as THREE.MeshBasicMaterial).map?.dispose(); f.build.dispose(); }),
+    dispose: () => frames.forEach((f) => {
+      const fm = f.film.material as THREE.MeshBasicMaterial;
+      fm.map?.dispose(); fm.dispose();
+      const bm = f.build.material as THREE.MeshBasicMaterial;
+      bm.map?.dispose(); bm.dispose(); f.build.geometry.dispose();
+    }),
   };
 }
 
@@ -517,13 +531,12 @@ export function createNestRoom(api: StageAPI): Room {
   group.add(bg.mesh, big.mesh);
 
   const COUNT = 26;
-  const geo = createShoeSilhouette();
-  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55 });
-  const inst = new THREE.InstancedMesh(geo, mat, COUNT);
-  inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  group.add(inst);
-  const dummy = new THREE.Object3D();
-  const c = new THREE.Color();
+  const shoeMeshes = Array.from({ length: COUNT }, (_, n) => {
+    const m = createPhotoPlane(SHOES[n % SHOES.length].cutPhoto, 2.6, 1.95);
+    m.visible = false;
+    group.add(m);
+    return m;
+  });
 
   // ponytail: loose typing here; compat package exports mismatch its bundled .d.ts
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -574,9 +587,7 @@ export function createNestRoom(api: StageAPI): Room {
     );
     world.createCollider(R.ColliderDesc.cuboid(0.75 * sc, 0.28 * sc, 0.25 * sc), body);
     bodies.push(body);
-    c.set(SHOES[i].palette.main);
-    inst.setColorAt(n, c);
-    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    shoeMeshes[n].visible = true;
     dropCount = n + 1;
   };
 
@@ -588,9 +599,9 @@ export function createNestRoom(api: StageAPI): Room {
     pointerDown: (nx, ny) => {
       if (!world) return;
       api.raycaster.setFromCamera(new THREE.Vector2(nx * 2 - 1, -(ny * 2 - 1)), api.camera);
-      const hits = api.raycaster.intersectObject(inst);
-      if (hits.length && hits[0].instanceId !== undefined) {
-        const i = hits[0].instanceId;
+      const hits = api.raycaster.intersectObjects(shoeMeshes.filter((m) => m.visible));
+      if (hits.length) {
+        const i = shoeMeshes.indexOf(hits[0].object as THREE.Mesh);
         if (bodies[i]) {
           grabbed = i;
           bodies[i].setBodyType(2, true); // kinematicPositionBased
@@ -639,19 +650,23 @@ export function createNestRoom(api: StageAPI): Room {
         for (let k = 0; k < SHOES.length; k++) spawnOne(k);
       }
       world.step();
-      const sc = Math.min(api.width / 13.5, 1.05);
+      const sc = Math.min(api.width / 13.5, 1.05) * 0.62;
       bodies.forEach((b, i) => {
         const p = b.translation();
         const r = b.rotation();
-        dummy.position.set(p.x, p.y, p.z);
-        dummy.quaternion.set(r.x, r.y, r.z, r.w);
-        dummy.scale.setScalar(sc * 0.62);
-        dummy.updateMatrix();
-        inst.setMatrixAt(i, dummy.matrix);
+        const m = shoeMeshes[i];
+        m.position.set(p.x, p.y, p.z);
+        m.quaternion.set(r.x, r.y, r.z, r.w);
+        m.scale.setScalar(sc);
       });
-      inst.count = bodies.length;
-      inst.instanceMatrix.needsUpdate = true;
+      shoeMeshes.forEach((m, i) => { m.visible = i < bodies.length; });
     },
-    dispose: () => { geo.dispose(); mat.dispose(); big.dispose(); world?.free(); },
+    dispose: () => {
+      shoeMeshes.forEach((m) => {
+        const mat = m.material as THREE.MeshBasicMaterial;
+        mat.map?.dispose(); mat.dispose(); m.geometry.dispose();
+      });
+      big.dispose(); world?.free();
+    },
   };
 }

@@ -4,6 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'SUPERSHOES — Elige un zapato y te acompaña',
   description: 'Tienda 3D de una sola página. Trece zapatos inspirados en las aves de Colombia, en pesos colombianos.',
+  icons: { icon: '/favicon.svg' },
 };
 
 export const viewport: Viewport = {

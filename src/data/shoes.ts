@@ -22,6 +22,7 @@ export interface Shoe {
   headline: [string, string];
   line: string;
   photo: string;
+  cutPhoto: string;
   palette: ShoePalette;
   birdFact?: string;
   birdColor?: string;
@@ -246,7 +247,11 @@ export const SHOES: Shoe[] = ([
       plate: '#fde047', headline: '#ca8a04', sun: '#facc15', room: '#1c1806',
     },
   },
-] as Omit<Shoe, 'photo'>[]).map((s) => ({ ...s, photo: `/images/shoes/${s.id}.webp` }));
+] as Omit<Shoe, 'photo' | 'cutPhoto'>[]).map((s) => ({
+  ...s,
+  photo: `/images/shoes/${s.id}.webp`,
+  cutPhoto: `/images/shoes/${s.id}-cut.webp`,
+}));
 
 export interface Story {
   title: string;
@@ -307,6 +312,7 @@ export const PORTRAIT_IDS = ['flamenco', 'guacamaya', 'tucan', 'condor', 'carden
 
 export const birdPhoto = (id: string): string => `/images/birds/${id}.webp`;
 export const partPhoto = (key: string): string => `/images/parts/${key}.webp`;
+export const partCutPhoto = (key: string): string => `/images/parts/${key}-cut.webp`;
 
 export const LAYERS = [
   { key: 'upper', name: 'Corte', desc: 'Lo que se ve. Cosido para aguantar el trato.' },

@@ -2,11 +2,10 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import Lenis from 'lenis';
-import { SHOES, SCREENS } from '@/data/shoes';
+import { SHOES, SCREENS, LAYERS, partCutPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
-import { createShoe, type ShoeBuild } from '@/lib/shoeGeometry';
 import {
-  CAM_Z, FOV, ROOM_H, createLightRig, createContactShadow, lerp, smooth, clamp,
+  CAM_Z, FOV, ROOM_H, createLightRig, createContactShadow, createPhotoPlane, lerp, smooth, clamp,
 } from '@/lib/stageUtils';
 import type { StageAPI, Room } from '@/lib/types';
 import { createPickRoom, createLookRoom, createLineRoom } from '@/lib/rooms/upper';
@@ -62,8 +61,9 @@ export class ShoeStage {
   private roomHolders: THREE.Group[] = [];
   private heroRoot: THREE.Group;
   private heroShadow: THREE.Mesh;
-  private shoeCache = new Map<string, ShoeBuild>();
-  private heroShoe: ShoeBuild | null = null;
+  private heroPhoto: THREE.Mesh | null = null;
+  private layerRoot: THREE.Group;
+  private layerPhotos: THREE.Mesh[] = [];
   private heroIndex = -1;
   private api: StageAPI;
   private rafId = 0;
@@ -103,12 +103,6 @@ export class ShoeStage {
       camera: this.camera,
       scene: this.scene,
       renderer: this.renderer,
-      getShoe: (i, detail = 'full') => {
-        const key = `${i}-${detail}`;
-        let b = this.shoeCache.get(key);
-        if (!b) { b = createShoe(SHOES[i], detail); this.shoeCache.set(key, b); }
-        return b;
-      },
       width: ROOM_H * this.camera.aspect,
       height: ROOM_H,
       raycaster: new THREE.Raycaster(),
@@ -124,11 +118,18 @@ export class ShoeStage {
     };
     useShop.getState().setReducedMotion(this.api.reducedMotion);
 
-    // hero shoe travels with the camera (screen-space straight line)
+    // real product photo travels with the camera (screen-space straight line)
     this.heroRoot = new THREE.Group();
     this.camera.add(this.heroRoot);
     this.heroShadow = createContactShadow(0.5);
     this.scene.add(this.heroShadow);
+    this.layerRoot = new THREE.Group();
+    this.camera.add(this.layerRoot);
+    this.layerPhotos = LAYERS.map((l) => {
+      const p = createPhotoPlane(partCutPhoto(l.key), 2.1, 1.58);
+      this.layerRoot.add(p);
+      return p;
+    });
 
     const builders: Room[] = [
       createPickRoom(this.api),
@@ -194,47 +195,55 @@ export class ShoeStage {
   private updateHero(t: number, m: ScrollMap, index: number) {
     const visible = m.cam <= 2.05;
     this.heroRoot.visible = visible;
-    this.heroShadow.visible = visible && m.cam < 2.1;
-    if (!visible) return;
+    this.heroShadow.visible = visible && m.cam < 2.5;
+    this.layerRoot.visible = m.cam > 0.45 && m.cam < 1.55;
+    if (!visible && !this.layerRoot.visible) return;
     if (index !== this.heroIndex) {
-      if (this.heroShoe) this.heroRoot.remove(this.heroShoe.group);
-      this.heroShoe = this.api.getShoe(index, 'full');
-      this.heroRoot.add(this.heroShoe.group);
+      if (this.heroPhoto) {
+        this.heroRoot.remove(this.heroPhoto);
+        (this.heroPhoto.material as THREE.MeshBasicMaterial).map?.dispose();
+        (this.heroPhoto.material as THREE.MeshBasicMaterial).dispose();
+        this.heroPhoto.geometry.dispose();
+      }
+      this.heroPhoto = createPhotoPlane(SHOES[index].cutPhoto, 1, 0.75);
+      this.heroRoot.add(this.heroPhoto);
       this.heroIndex = index;
     }
     const w = this.api.width;
     const h = this.api.height;
-    const s = Math.min(w / 13.5, 1.05);
-    const docks = [
-      { x: w * 0.14, y: h * 0.03, scale: Math.min(w * 0.48 / 2.5, h * 0.54 / 1.6) * (w < 6 ? 1.05 : 1), rz: -0.13, ry: 0.24 },
-      { x: 0, y: -h * 0.06, scale: Math.min(h * 0.72 / 3.5, w * 0.45 / 2.5), rz: 0, ry: -0.18 },
-      { x: 0, y: -h * 0.05, scale: Math.min(w * 0.42 / 2.5, h * 0.40 / 1.6), rz: 0, ry: -0.08 },
-    ];
-    let a: typeof docks[0], b: typeof docks[0], f: number;
-    if (m.cam <= 1) {
-      a = docks[0]; b = docks[1]; f = smooth(m.cam);
-    } else {
-      a = docks[1]; b = docks[2]; f = smooth(m.cam - 1);
-    }
-    const bob = m.cam < 0.9 ? Math.sin(t * 1.1) * 0.06 : 0;
+    const pickW = Math.min(w * 0.78, h * 1.02);
+    const lineW = Math.min(w * 0.54, h * 0.74);
+    const f = m.cam <= 1 ? smooth(m.cam) : smooth(m.cam - 1);
+    const a = m.cam <= 1 ? { x: w * 0.14, y: h * 0.03, pw: pickW } : { x: 0, y: -h * 0.04, pw: pickW * 0.55 };
+    const b = m.cam <= 1 ? { x: 0, y: -h * 0.04, pw: pickW * 0.55 } : { x: 0, y: -h * 0.05, pw: lineW };
+    const bob = m.cam < 0.9 ? Math.sin(t * 1.1) * 0.05 : 0;
     this.heroRoot.position.set(lerp(a.x, b.x, f), lerp(a.y, b.y, f) + bob, -CAM_Z + 0.9);
-    const hero = this.heroShoe!;
-    const scale = lerp(a.scale, b.scale, f);
-    this.heroRoot.scale.setScalar(scale);
-    hero.group.rotation.set(0, lerp(a.ry, b.ry, f) + f * Math.PI * 0.9, lerp(a.rz, b.rz, f));
-    const explode = m.cam <= 1 ? smooth(m.cam) : 1 - smooth(m.cam - 1);
-    hero.explode(explode);
-    // layer focus nudges the highlighted part forward
-    if (m.cam > 0.75 && m.cam < 1.25) {
-      const { layer, focus } = this.api.lookFocus;
-      const push = Math.sin(focus * Math.PI) * 0.28;
-      const parts = [hero.parts.upper, hero.parts.sock, hero.parts.footbed, hero.parts.springs, hero.parts.sole];
-      parts.forEach((p, i) => { p.position.x = i === layer ? push : 0; });
-    } else {
-      Object.values(hero.parts).forEach((p) => { p.position.x = 0; });
-    }
+    const pw = lerp(a.pw, b.pw, f);
+    this.heroRoot.scale.set(pw, pw, 1);
+    const photoMat = this.heroPhoto!.material as THREE.MeshBasicMaterial;
+    const heroAlpha = m.cam <= 1
+      ? 1 - smooth((m.cam - 0.42) / 0.38)
+      : smooth((m.cam - 1.02) / 0.32);
+    photoMat.opacity = clamp(heroAlpha, 0, 1);
+    this.heroPhoto!.rotation.z = lerp(-0.05, 0, f);
+
+    // five real part photos spread apart in Mira, following the scroll
+    const explode = m.cam <= 1 ? smooth((m.cam - 0.55) / 0.45) : 1 - smooth((m.cam - 1.05) / 0.45);
+    const layerAlpha = m.cam <= 1
+      ? smooth((m.cam - 0.5) / 0.4)
+      : 1 - smooth((m.cam - 1.05) / 0.4);
+    const layerY = [0.233, 0.097, -0.04, -0.176, -0.313];
+    const { layer, focus } = this.api.lookFocus;
+    this.layerPhotos.forEach((p, i) => {
+      const mat = p.material as THREE.MeshBasicMaterial;
+      mat.opacity = clamp(layerAlpha, 0, 1);
+      const lw = Math.min(w * 0.28, h * 0.36) * (i === layer ? 1 + Math.sin(focus * Math.PI) * 0.08 : 1);
+      p.scale.set(lw / 2.1, lw / 2.1, 1);
+      p.position.set(i === layer ? Math.sin(focus * Math.PI) * 0.22 : 0, layerY[i] * h * explode + h * 0.03 * (1 - explode), -CAM_Z + 1.15);
+    });
+
     this.heroShadow.position.set(this.heroRoot.position.x, -m.cam * h - h * 0.31, -0.6);
-    this.heroShadow.scale.setScalar(scale * 0.95);
+    this.heroShadow.scale.setScalar(pw * 0.55);
   }
 
   private resize = () => {
@@ -328,7 +337,11 @@ export class ShoeStage {
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('keydown', this.onKey);
     this.rooms.forEach((r) => r.dispose?.());
-    this.shoeCache.forEach((s) => s.dispose());
+    this.layerPhotos.forEach((p) => {
+      (p.material as THREE.MeshBasicMaterial).map?.dispose();
+      (p.material as THREE.MeshBasicMaterial).dispose();
+      p.geometry.dispose();
+    });
     this.pmrem.dispose();
     this.renderer.dispose();
   }

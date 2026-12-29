@@ -4,9 +4,8 @@ import { useShop } from '@/store/useShop';
 import type { StageAPI, Room } from '@/lib/types';
 import {
   ROOM_H, createBackdrop, createBigWord, createPlate, createSun, createWetFloor,
-  createContactShadow, clamp, lerp, smooth,
+  createContactShadow, createPhotoPlane, clamp, lerp, smooth,
 } from '@/lib/stageUtils';
-import { createShoe } from '@/lib/shoeGeometry';
 
 /** Room 0 — Elige: dark room, glowing sun, wet floor. The shoe is the camera-attached hero. */
 export function createPickRoom(api: StageAPI): Room {
@@ -117,10 +116,9 @@ export function createLineRoom(api: StageAPI): Room {
   const carriers = SHOES.map((shoe, i) => {
     const c = new THREE.Group();
     const plate = createPlate(shoe);
-    const build = createShoe(shoe, 'light');
-    build.group.scale.setScalar(0.82);
-    build.group.position.y = 0.08;
-    c.add(plate.group, build.group);
+    const build = createPhotoPlane(shoe.cutPhoto, 2.6, 1.95);
+    build.position.y = 0.95;
+    c.add(plate.group, build);
     group.add(c);
     return { c, build, plate, index: i, hop: 0, lastFront: false };
   });
@@ -217,7 +215,6 @@ export function createLineRoom(api: StageAPI): Room {
         const s = baseScale * (isFront ? 1.32 : 0.66);
         item.c.scale.setScalar(s);
         item.plate.group.visible = true;
-        item.build.group.position.y = 0.08;
       });
 
       // packing timeline
@@ -258,7 +255,10 @@ export function createLineRoom(api: StageAPI): Room {
       useShop.getState().setLineFront(frontShoe);
     },
     dispose: () => {
-      carriers.forEach((c) => { c.build.dispose(); c.plate.dispose(); });
+      carriers.forEach((c) => {
+        const m = c.build.material as THREE.MeshBasicMaterial;
+        m.map?.dispose(); m.dispose(); c.build.geometry.dispose(); c.plate.dispose();
+      });
       railGeo.dispose(); railMat.dispose(); big.dispose();
       boxMat.dispose(); tissueMat.dispose(); baseGeo.dispose(); longGeo.dispose(); shortGeo.dispose(); lidGeo.dispose();
     },

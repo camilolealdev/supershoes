@@ -1,11 +1,9 @@
 import * as THREE from 'three';
-import type { ShoeBuild } from '@/lib/shoeGeometry';
 
 export interface StageAPI {
   camera: THREE.PerspectiveCamera;
   scene: THREE.Scene;
   renderer: THREE.WebGLRenderer;
-  getShoe: (index: number, detail?: 'full' | 'light') => ShoeBuild;
   width: number;   // visible world width at z = 0
   height: number;  // ROOM_H (one viewport)
   raycaster: THREE.Raycaster;

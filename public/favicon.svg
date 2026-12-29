@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 60">
+  <rect width="210" height="60" rx="12" fill="#17120f"/>
+  <text x="102" y="34" text-anchor="middle" fill="#f9e9df" font-family="Anton, Impact, sans-serif" font-size="31" textLength="168" lengthAdjust="spacingAndGlyphs" transform="translate(102 0) skewX(-10) translate(-102 0)">SUPERSHOES</text>
+  <path d="M6 42 C40 54 130 58 196 34 L190 24 C124 44 48 42 12 32 Z" fill="#f9e9df"/>
+</svg>

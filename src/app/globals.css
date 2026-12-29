@@ -45,29 +45,28 @@ button { cursor: pointer; }
 .nav-wire > * { pointer-events: auto; }
 .nav-svg { position: absolute; inset: 0; width: 100%; height: 70px; pointer-events: none; }
 .nav-logo-btn {
-  position: absolute; left: 1.4vw; top: 10px;
+  position: absolute; left: 1.4vw; top: 12px;
   background: none; border: 0; padding: 0;
-  width: 106px; height: 44px;
+  width: 126px; height: 40px;
 }
 .brand-logo { width: 100%; height: 100%; display: block; }
-.nav-words {
-  position: absolute;
-  top: 28px; left: 8%; right: 8%;
-  display: flex; justify-content: space-between; align-items: flex-start;
-}
+.nav-words { position: absolute; inset: 0; pointer-events: none; }
+.nav-words > * { pointer-events: auto; }
 .nav-word {
+  position: absolute;
+  top: 38px;
   background: none; border: 0; padding: 2px 4px;
   font-family: var(--condensed);
   font-size: clamp(15px, 1.5vw, 22px);
   letter-spacing: 0.02em;
-  transform: skewX(-9deg);
+  transform: translateX(-58%) skewX(-9deg);
   opacity: 0.5;
   transition: opacity 0.25s, transform 0.25s;
 }
-.nav-word.active { opacity: 1; transform: skewX(-9deg) scale(1.12); }
+.nav-word.active { opacity: 1; transform: translateX(-58%) skewX(-9deg) scale(1.14); }
 .nav-word:hover { opacity: 1; }
 .nav-bird {
-  position: absolute; top: 0;
+  position: absolute; top: 4px;
   width: 34px; height: 26px;
   transition: left 0.55s cubic-bezier(.34,1.4,.64,1), transform 0.35s;
   pointer-events: none;
@@ -325,15 +324,6 @@ button { cursor: pointer; }
 .bag-list li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0eee9; }
 .bag-thumb { width: 56px; height: 44px; object-fit: cover; border-radius: 4px; flex: none; background: #f4f2ee; }
 .card-photo { width: 100%; height: 130px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 14px; }
-.photo-inset {
-  position: absolute; left: 4.5vw; bottom: 26px;
-  width: 152px; background: #fff; padding: 6px 6px 8px;
-  border-radius: 4px; transform: rotate(-2deg);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.2);
-}
-.photo-inset img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; border-radius: 2px; }
-.photo-inset span { display: block; font-family: var(--wide); font-size: 8px; letter-spacing: 0.03em; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.line-photo { left: auto; right: 4.5vw; bottom: 112px; width: 124px; transform: rotate(2deg); box-shadow: 0 10px 24px rgba(0,0,0,0.1); }
 .part-photo {
   position: absolute; left: 4.5vw; bottom: 8vh;
   width: 150px; background: #fff; padding: 6px; border-radius: 6px;
@@ -388,7 +378,6 @@ button { cursor: pointer; }
   .look-buy { top: auto; bottom: 20px; left: 20px; right: 20px; text-align: left; }
   .look-buy .sizes { justify-content: flex-start; }
   .part-photo { top: 10vh; right: 20px; bottom: auto; left: auto; width: 96px; }
-  .photo-inset { display: none; }
   .card-photo { height: 96px; }
   .sizes button { width: 36px; height: 36px; }
   .line-buy { bottom: 20px; left: 20px; }
