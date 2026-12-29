@@ -424,7 +424,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .ball-pick-card { top: auto; bottom: 84px; left: 20px; right: 20px; width: auto; padding: 16px; }
   .ball-pick-card h2 { font-size: 40px; }
   .portraits-head { top: 10vh; left: 20px; }
-  .portraits-head h2 { font-size: 52px; }
+  .portraits-head h2 { font-size: 40px; }
   .portrait-card { top: 50%; transform: translate(-50%, -50%); padding: 18px; }
   .stories-head { top: 10vh; left: 20px; }
   .stories-head h2 { font-size: 46px; }

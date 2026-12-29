@@ -255,7 +255,7 @@ export function createLineRoom(api: StageAPI): Room {
     const c = new THREE.Group();
     const plate = createPlate(shoe);
     const build = createPhotoPlane(shoe.cutPhoto, 2.6, 1.95);
-    build.position.y = 0.58;
+    build.position.y = 0.42;
     c.add(plate.group, build);
     group.add(c);
     return { c, build, plate, index: i, hop: 0, lastFront: false };
