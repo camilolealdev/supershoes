@@ -57,7 +57,7 @@ export function NavWire() {
 
   // wire points with a gentle centered sag + pluck oscillation
   const sag = 8 + pluck * 8;
-  const wirePath = `M 100 28 Q 750 ${28 + sag} 1440 28`;
+  const wirePath = `M 190 28 Q 750 ${28 + sag} 1440 28`;
 
   return (
     <header className={`nav-wire ${dark ? 'is-dark' : ''}`}>
@@ -67,7 +67,7 @@ export function NavWire() {
 
       <svg className="nav-svg" viewBox="0 0 1500 70" preserveAspectRatio="none" aria-hidden="true">
         <path d={wirePath} fill="none" stroke={color} strokeWidth="1.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
-        <line x1="0" y1="28" x2="100" y2="28" stroke={color} strokeWidth="1.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
+        <line x1="150" y1="28" x2="192" y2="28" stroke={color} strokeWidth="1.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
         <line x1="1440" y1="28" x2="1500" y2="28" stroke={color} strokeWidth="1.6" opacity="0.75" vectorEffect="non-scaling-stroke" />
       </svg>
 
@@ -76,7 +76,7 @@ export function NavWire() {
           <button
             key={s.id}
             className={`nav-word ${active === i ? 'active' : ''}`}
-            style={{ color, left: `calc(8% + ${i} * (80% / 7))` }}
+            style={{ color, left: `calc(15% + ${i} * (77% / 7))` }}
             onClick={() => { setMenuOpen(false); scrollToScreen(i); }}
           >
             {s.label}
@@ -87,7 +87,7 @@ export function NavWire() {
       <div
         className="nav-bird"
         style={{
-          left: `calc(8% + ${active} * (80% / 7))`,
+          left: `calc(15% + ${active} * (77% / 7))`,
           transform: `translateX(-58%) translateY(${-Math.sin(pluck * Math.PI) * 4}px)`,
         }}
       >
