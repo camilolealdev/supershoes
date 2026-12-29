@@ -196,11 +196,12 @@ export function createLookRoom(api: StageAPI): Room {
   let plateShoe = -1;
   const shadow = createContactShadow(0.55);
   group.add(shadow);
+  const plateOff = () => (api.width < 6 ? -0.345 : -0.38) * ROOM_H;
 
   const resize = () => {
     const s = Math.min(api.width / 13.5, 1.05);
     shadow.scale.setScalar(s);
-    shadow.position.set(0, -ROOM_H * 0.38, -0.6);
+    shadow.position.set(0, plateOff(), -0.6);
     if (plate) plate.group.scale.setScalar(s * 1.08);
   };
 
@@ -218,7 +219,7 @@ export function createLookRoom(api: StageAPI): Room {
         resize();
       }
       const s = Math.min(api.width / 13.5, 1.05);
-      plate!.group.position.set(0, -ROOM_H * 0.38, -0.35);
+      plate!.group.position.set(0, plateOff(), -0.35);
       plate!.group.scale.setScalar(s * 1.08);
       // layer focus based on hold progress
       const layer = clamp(Math.floor(hold * LAYERS.length), 0, LAYERS.length - 1);
@@ -254,7 +255,7 @@ export function createLineRoom(api: StageAPI): Room {
     const c = new THREE.Group();
     const plate = createPlate(shoe);
     const build = createPhotoPlane(shoe.cutPhoto, 2.6, 1.95);
-    build.position.y = 0.95;
+    build.position.y = 0.58;
     c.add(plate.group, build);
     group.add(c);
     return { c, build, plate, index: i, hop: 0, lastFront: false };

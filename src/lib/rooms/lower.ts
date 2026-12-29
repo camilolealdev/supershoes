@@ -137,7 +137,7 @@ export function createWalkRoom(api: StageAPI): Room {
         const visible = i < Math.floor(stepsCurrent * 2);
         m.visible = visible;
         if (!visible) return;
-        const x = -api.width * 0.44 + i * (api.width * 0.075);
+        const x = -api.width * 0.3 + i * (api.width * 0.055);
         m.position.set(x, -ROOM_H * 0.44, -0.8);
         m.rotation.z = (i % 2 ? -1 : 1) * 0.08;
         (m.material as THREE.MeshBasicMaterial).opacity = 0.55;
@@ -187,6 +187,7 @@ export function createBallRoom(api: StageAPI): Room {
     });
     const im = new THREE.InstancedMesh(planeGeo, mat, PER);
     im.visible = false;
+    im.position.y = -0.3;
     new THREE.TextureLoader().load(s.cutPhoto, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       mat.map = tex;
@@ -423,7 +424,7 @@ export function createPortraitsRoom(api: StageAPI): Room {
     resize: () => {
       frames.forEach((f) => {
         f.fg.position.x = f.baseX * (api.width / 13.5);
-        f.fg.scale.setScalar(Math.min(api.width / 13.5, 1.05) * f.baseScale);
+        f.fg.scale.setScalar(Math.min(api.width / 13.5, 1.05) * f.baseScale * (api.width < 6 ? 1.6 : 1));
       });
     },
     pointerDown: (nx, ny) => {
@@ -440,7 +441,7 @@ export function createPortraitsRoom(api: StageAPI): Room {
       frames.forEach((f, i) => {
         const selected = st.portrait === f.id;
         const dimmed = st.portrait !== null && !selected;
-        const s = Math.min(api.width / 13.5, 1.05) * f.baseScale * (selected ? 1.55 : 1);
+        const s = Math.min(api.width / 13.5, 1.05) * f.baseScale * (api.width < 6 ? 1.6 : 1) * (selected ? 1.55 : 1);
         const tx = selected ? 0 : f.baseX * Math.min(api.width / 13.5, 1.05);
         const ty = selected ? 0.1 * ROOM_H : f.baseY;
         f.fg.position.x = lerp(f.fg.position.x, tx, 0.09);
@@ -484,8 +485,8 @@ export function createStoriesRoom(api: StageAPI): Room {
   side.rotation.y = Math.PI / 2;
   side.position.set(3.2, 0, -0.8);
   const lid = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 2.0), boxMat);
-  lid.position.set(3.6, 0.9, -1.3);
-  lid.rotation.z = -0.35;
+  lid.position.set(0.2, 0.85, -1.0);
+  lid.rotation.set(-1.15, 0, -0.05);
   box.add(front, title, side, lid);
   box.position.set(0, -ROOM_H * 0.22, 0.2);
   group.add(box);
@@ -549,7 +550,7 @@ export function createStoriesRoom(api: StageAPI): Room {
 export function createNestRoom(api: StageAPI): Room {
   const group = new THREE.Group();
   const bg = createBackdrop('#ffffff');
-  const big = createBigWord('SUPERSHOES', '#e8503a', api.width * 1.3, ROOM_H * 0.5, -2.6);
+  const big = createBigWord('SUPERSHOES', '#e8503a', api.width * 1.3, (api.width * 1.3) / 4, -2.6);
   big.mesh.position.y = ROOM_H * 0.12;
   group.add(bg.mesh, big.mesh);
 
@@ -617,7 +618,9 @@ export function createNestRoom(api: StageAPI): Room {
   return {
     group,
     resize: () => {
-      big.mesh.scale.set(api.width / 13.5, 1, 1);
+      const geoW = (big.mesh.geometry as THREE.PlaneGeometry).parameters.width;
+      const s = (api.width * 1.22) / geoW;
+      big.mesh.scale.set(s, s, 1);
     },
     pointerDown: (nx, ny) => {
       if (!world) return;

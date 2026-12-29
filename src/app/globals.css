@@ -435,7 +435,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .story-controls { bottom: 18px; left: 20px; right: 20px; }
   .nest-news { top: 11vh; left: 20px; right: 20px; max-width: none; }
   .nest-news h3 { font-size: 28px; }
-  .drop-another { bottom: 232px; }
+  .drop-another { bottom: 304px; }
+  .pick-copy .dry-line { max-width: 22ch; }
   .nest-footer { grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px 20px 16px; font-size: 12px; }
   .foot-brand { grid-column: 1 / -1; }
   .foot-legal { display: none; }

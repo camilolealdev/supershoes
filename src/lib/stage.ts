@@ -223,7 +223,7 @@ export class ShoeStage {
     const photoMat = this.heroPhoto!.material as THREE.MeshBasicMaterial;
     const heroAlpha = m.cam <= 1
       ? 1 - smooth((m.cam - 0.42) / 0.38)
-      : smooth((m.cam - 1.02) / 0.32);
+      : 1 - smooth((m.cam - 1.5) / 0.45);
     photoMat.opacity = clamp(heroAlpha, 0, 1);
     this.heroPhoto!.rotation.z = lerp(-0.05, 0, f);
 
