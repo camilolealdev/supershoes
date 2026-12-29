@@ -423,7 +423,7 @@ export function createPortraitsRoom(api: StageAPI): Room {
     group,
     resize: () => {
       frames.forEach((f) => {
-        f.fg.position.x = f.baseX * (api.width / 13.5);
+        f.fg.position.x = f.baseX * (api.width < 6 ? 0.8 : api.width / 13.5);
         f.fg.scale.setScalar(Math.min(api.width / 13.5, 1.05) * f.baseScale * (api.width < 6 ? 1.25 : 1));
       });
     },
@@ -442,7 +442,7 @@ export function createPortraitsRoom(api: StageAPI): Room {
         const selected = st.portrait === f.id;
         const dimmed = st.portrait !== null && !selected;
         const s = Math.min(api.width / 13.5, 1.05) * f.baseScale * (api.width < 6 ? 1.25 : 1) * (selected ? 1.55 : 1);
-        const tx = selected ? 0 : f.baseX * Math.min(api.width / 13.5, 1.05);
+        const tx = selected ? 0 : f.baseX * (api.width < 6 ? 0.8 : Math.min(api.width / 13.5, 1.05));
         const ty = selected ? 0.1 * ROOM_H : f.baseY;
         f.fg.position.x = lerp(f.fg.position.x, tx, 0.09);
         f.fg.position.y = lerp(f.fg.position.y, ty, 0.09);
