@@ -195,7 +195,7 @@ export class ShoeStage {
   private updateHero(t: number, m: ScrollMap, index: number) {
     const visible = m.cam <= 2.05;
     this.heroRoot.visible = visible;
-    this.heroShadow.visible = visible && m.cam < 2.5;
+    this.heroShadow.visible = visible && m.cam < 0.6;
     this.layerRoot.visible = m.cam > 0.45 && m.cam < 1.55;
     if (!visible && !this.layerRoot.visible) return;
     if (index !== this.heroIndex) {
@@ -232,14 +232,14 @@ export class ShoeStage {
     const layerAlpha = m.cam <= 1
       ? smooth((m.cam - 0.5) / 0.4)
       : 1 - smooth((m.cam - 1.05) / 0.4);
-    const layerY = [0.233, 0.097, -0.04, -0.176, -0.313];
+    const layerY = [0.24, 0.125, 0.01, -0.105, -0.22];
     // align every part photo toe-right/horizontal: Corte is mirrored, Plantilla/Suela rotated flat
     const partRot = [0, 0, -0.78, 0, -0.52];
     const { layer, focus } = this.api.lookFocus;
     this.layerPhotos.forEach((p, i) => {
       const mat = p.material as THREE.MeshBasicMaterial;
       mat.opacity = clamp(layerAlpha, 0, 1);
-      const lw = Math.min(w * 0.28, h * 0.36) * (i === layer ? 1 + Math.sin(focus * Math.PI) * 0.08 : 1);
+      const lw = Math.min(w * 0.24, h * 0.3) * (i === layer ? 1 + Math.sin(focus * Math.PI) * 0.08 : 1);
       p.scale.set((lw / 2.1) * (i === 0 ? -1 : 1), lw / 2.1, 1);
       p.rotation.z = partRot[i];
       p.position.set(i === layer ? Math.sin(focus * Math.PI) * 0.22 : 0, layerY[i] * h * explode + h * 0.03 * (1 - explode), -CAM_Z + 1.15);

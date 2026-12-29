@@ -332,8 +332,8 @@ export function createPortraitsRoom(api: StageAPI): Room {
     const row = Math.floor(i / 5);
     return [
       -0.26 + col * 0.16 + (row === 1 ? 0.015 : 0),
-      0.19 - row * 0.22,
-      0.62 + ((i * 7) % 3) * 0.045,
+      0.22 - row * 0.26,
+      0.54 + ((i * 7) % 3) * 0.035,
       shapes[i % 3],
     ] as [number, number, number, 'arch' | 'round' | 'rect'];
   });

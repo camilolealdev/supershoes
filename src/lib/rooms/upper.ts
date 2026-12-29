@@ -3,35 +3,171 @@ import { SHOES, formatCOP, LAYERS } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import type { StageAPI, Room } from '@/lib/types';
 import {
-  ROOM_H, createBackdrop, createBigWord, createPlate, createSun, createWetFloor,
+  ROOM_H, createBackdrop, createBigWord, createPlate, worldHeightAt,
   createContactShadow, createPhotoPlane, clamp, lerp, smooth,
 } from '@/lib/stageUtils';
+
+function shade(hex: string, amt: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if (amt >= 0) { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; }
+  else { r *= 1 + amt; g *= 1 + amt; b *= 1 + amt; }
+  return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+function rgba(hex: string, a: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function seeded(seed: number) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+let ditherTile: HTMLCanvasElement | null = null;
+function drawSunDisc(ctx: CanvasRenderingContext2D, color: string, r: number, alpha: number) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const halo = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r * 1.9);
+  halo.addColorStop(0, rgba(color, 0.5));
+  halo.addColorStop(1, rgba(color, 0));
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
+  const disc = ctx.createRadialGradient(0, 0, r * 0.05, 0, 0, r);
+  disc.addColorStop(0, shade(color, 0.28));
+  disc.addColorStop(0.72, color);
+  disc.addColorStop(1, shade(color, -0.1));
+  ctx.fillStyle = disc;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+/** Painted hero backdrop (high-res canvas): room gradient, glowing sun, wet-floor reflection. */
+function drawHeroBackground(
+  ctx: CanvasRenderingContext2D, w: number, h: number,
+  room: string, from: string, to: string, burn: number,
+) {
+  const hy = h * 0.7;
+  const wall = ctx.createLinearGradient(0, 0, 0, hy);
+  wall.addColorStop(0, shade(room, 0.1));
+  wall.addColorStop(0.75, room);
+  wall.addColorStop(1, shade(room, -0.22));
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, w, hy + 1);
+
+  const cx = w * 0.63, cy = h * 0.4, r = h * 0.34;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (burn < 1) {
+    drawSunDisc(ctx, from, r, 1);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, r * burn * 1.05, 0, Math.PI * 2); ctx.clip();
+    drawSunDisc(ctx, to, r, 1);
+    ctx.restore();
+  } else {
+    drawSunDisc(ctx, to, r, 1);
+  }
+  ctx.restore();
+
+  // wet floor
+  const floorG = ctx.createLinearGradient(0, hy, 0, h);
+  floorG.addColorStop(0, shade(room, 0.14));
+  floorG.addColorStop(1, shade(room, -0.55));
+  ctx.fillStyle = floorG;
+  ctx.fillRect(0, hy, w, h - hy);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, hy, w, h - hy); ctx.clip();
+  ctx.globalAlpha = 0.5;
+  ctx.translate(cx, hy);
+  ctx.scale(1, 0.38);
+  ctx.translate(-cx, -cy);
+  drawSunDisc(ctx, to, r, 1);
+  ctx.restore();
+
+  const rand = seeded(7);
+  ctx.save();
+  ctx.shadowColor = rgba(to, 0.55);
+  ctx.shadowBlur = 7;
+  for (let i = 0; i < 80; i++) {
+    const x = cx + (rand() + rand() - 1) * r * 1.15;
+    const len = h * (0.06 + rand() * 0.2);
+    ctx.fillStyle = rgba(to, 0.05 + rand() * 0.13);
+    ctx.fillRect(x, hy, 1 + rand() * 2.2, len);
+  }
+  ctx.restore();
+
+  const fade = ctx.createLinearGradient(0, hy, 0, h);
+  fade.addColorStop(0, rgba(room, 0));
+  fade.addColorStop(1, rgba(room, 0.92));
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, hy, w, h - hy);
+  ctx.fillStyle = rgba(to, 0.3);
+  ctx.fillRect(0, hy - 1, w, 2);
+
+  // dither tile to kill banding in the gradients
+  if (!ditherTile) {
+    ditherTile = document.createElement('canvas');
+    ditherTile.width = ditherTile.height = 256;
+    const dctx = ditherTile.getContext('2d')!;
+    const img = dctx.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 118 + Math.floor(Math.random() * 20) - 10;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    dctx.putImageData(img, 0, 0);
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.045;
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.fillStyle = ctx.createPattern(ditherTile, 'repeat')!;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+
+  const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, h * 0.95);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.35)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+}
 
 /** Room 0 — Elige: dark room, glowing sun, wet floor. The shoe is the camera-attached hero. */
 export function createPickRoom(api: StageAPI): Room {
   const group = new THREE.Group();
   const bg = createBackdrop(SHOES[0].palette.room);
-  const sun = createSun();
-  const floor = createWetFloor();
-  group.add(bg.mesh, sun.mesh, floor.mesh);
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600;
+  canvas.height = 900;
+  const ctx = canvas.getContext('2d')!;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: tex, depthWrite: false }),
+  );
+  mesh.position.z = -2.9;
+  mesh.renderOrder = -9;
+  group.add(bg.mesh, mesh);
 
   let lastShoe = -1;
   let burn = 1;
   let prevColor = SHOES[0].palette.sun;
+  let lastKey = '';
 
   const resize = () => {
-    const w = api.width;
-    sun.mesh.scale.setScalar(Math.min(w / 13.5, 1.1));
-    sun.mesh.position.set(w * 0.14, ROOM_H * 0.04, -1.6);
-    floor.mesh.scale.set(w * 1.4, ROOM_H * 0.34, 1);
-    floor.mesh.position.set(0, -ROOM_H * 0.33, -1.1);
+    const aspect = api.width / api.height;
+    const visH = worldHeightAt(-2.9);
+    mesh.scale.set(visH * aspect * 1.04, visH * 1.04, 1);
+    const ch = Math.round(Math.min(2600, Math.max(700, 1600 / aspect)));
+    if (canvas.height !== ch) { canvas.height = ch; lastKey = ''; }
   };
   resize();
 
   return {
     group,
     resize,
-    update: (t, dt, _cam, _hold, _trans, active) => {
+    dispose: () => { tex.dispose(); mesh.material.dispose(); mesh.geometry.dispose(); },
+    update: (_t, dt, _cam, _hold, _trans, _active) => {
       const idx = useShop.getState().activeShoe;
       const shoe = SHOES[idx];
       if (idx !== lastShoe) {
@@ -39,13 +175,14 @@ export function createPickRoom(api: StageAPI): Room {
         burn = 0;
         lastShoe = idx;
       }
-      burn = Math.min(1, burn + dt * 2.4);
+      burn = Math.min(1, burn + dt * 2.2);
       bg.material.color.set(shoe.palette.room);
-      sun.setColors(prevColor, shoe.palette.sun, smooth(burn));
-      floor.material.uniforms.uColor.value.set(shoe.palette.sun);
-      floor.material.uniforms.uRoom.value.set(shoe.palette.room);
-      floor.material.uniforms.uTime.value = t;
-      if (active) floor.material.uniforms.uBlock.value = 0.16;
+      const key = `${idx}-${canvas.width}x${canvas.height}-${burn < 1 ? 'anim' : 'done'}`;
+      if (burn < 1 || key !== lastKey) {
+        drawHeroBackground(ctx, canvas.width, canvas.height, shoe.palette.room, prevColor, shoe.palette.sun, smooth(burn));
+        tex.needsUpdate = true;
+        lastKey = key;
+      }
     },
   };
 }
@@ -63,7 +200,7 @@ export function createLookRoom(api: StageAPI): Room {
   const resize = () => {
     const s = Math.min(api.width / 13.5, 1.05);
     shadow.scale.setScalar(s);
-    shadow.position.set(0, -ROOM_H * 0.32, -0.6);
+    shadow.position.set(0, -ROOM_H * 0.38, -0.6);
     if (plate) plate.group.scale.setScalar(s * 1.08);
   };
 
@@ -81,7 +218,7 @@ export function createLookRoom(api: StageAPI): Room {
         resize();
       }
       const s = Math.min(api.width / 13.5, 1.05);
-      plate!.group.position.set(0, -ROOM_H * 0.32, -0.35);
+      plate!.group.position.set(0, -ROOM_H * 0.38, -0.35);
       plate!.group.scale.setScalar(s * 1.08);
       // layer focus based on hold progress
       const layer = clamp(Math.floor(hold * LAYERS.length), 0, LAYERS.length - 1);

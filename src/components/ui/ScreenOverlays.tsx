@@ -1,12 +1,38 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BRAND, SHOES, SCREENS, STORIES, LAYERS, BIRD_INFO, formatCOP, birdPhoto, partPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import { useScrollMap } from '@/lib/useScrollMap';
 import { scrollToScreen } from '@/lib/stage';
 import { clamp } from '@/lib/stageUtils';
 import { BrandLogo } from '@/components/ui/NavWire';
+
+/** Drag-to-spin turntable using the real product cutout (perspective rotateY). */
+function Shoe360({ src, name }: { src: string; name: string }) {
+  const [angle, setAngle] = useState(-18);
+  const drag = useRef<{ x: number; a: number } | null>(null);
+  return (
+    <div className="shoe360">
+      <div
+        className="shoe360-stage"
+        onPointerDown={(e) => { drag.current = { x: e.clientX, a: angle }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
+        onPointerMove={(e) => { if (drag.current) setAngle(clamp(drag.current.a + (e.clientX - drag.current.x) * 0.45, -65, 65)); }}
+        onPointerUp={() => { drag.current = null; }}
+        onPointerCancel={() => { drag.current = null; }}
+        role="img"
+        aria-label={`${name}: arrastra para girar el zapato`}
+      >
+        <div className="shoe360-shadow" style={{ transform: `scaleX(${0.55 + Math.cos((angle * Math.PI) / 180) * 0.45})` }} />
+        <img src={src} alt={name} draggable={false} style={{ transform: `rotateY(${angle}deg)` }} />
+      </div>
+      <div className="shoe360-bar">
+        <span>360° · Arrastra para girar</span>
+        <button onClick={() => setAngle(-18)} aria-label="Reiniciar vista">⟲ Vista</button>
+      </div>
+    </div>
+  );
+}
 
 function Sizes({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
@@ -81,7 +107,7 @@ export function ScreenOverlays() {
         <svg className="layer-arrows" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
           {LAYERS.map((_, i) => {
             const left = i % 2 === 0;
-            const y = (22 + i * 13.6 + 2.5) * 6;
+            const y = (30 + i * 12.5 + 2.5) * 6;
             const x1 = left ? 240 : 760;
             const x2 = left ? 430 : 570;
             return (
@@ -98,7 +124,7 @@ export function ScreenOverlays() {
         </svg>
         <ul className="layer-list">
           {LAYERS.map((l, i) => (
-            <li key={l.key} className={`${i % 2 === 0 ? 'left' : 'right'} ${layer === i ? 'active' : ''}`} style={{ top: `${22 + i * 13.6}%` }}>
+            <li key={l.key} className={`${i % 2 === 0 ? 'left' : 'right'} ${layer === i ? 'active' : ''}`} style={{ top: `${30 + i * 12.5}%` }}>
               <h3>{l.name}</h3>
               <p>{l.desc}</p>
             </li>
@@ -201,6 +227,7 @@ export function ScreenOverlays() {
                 <p className="portrait-more">{BIRD_INFO[portraitShoe.id].more}</p>
               </>
             )}
+            <Shoe360 src={portraitShoe.cutPhoto} name={portraitShoe.name} />
             <div className="price-lg">{formatCOP(portraitShoe.price)}</div>
             <Sizes value={st.size} onChange={st.setSize} />
             <div className="ball-pick-actions">
