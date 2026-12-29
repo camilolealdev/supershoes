@@ -56,7 +56,7 @@ export function ScreenOverlays() {
   const [thanks, setThanks] = useState(false);
 
   const vis = (i: number) => {
-    const o = clamp(1 - Math.abs(m.cam - i) * 1.35, 0, 1);
+    const o = clamp(1 - Math.abs(m.cam - i) * 2.2, 0, 1);
     return {
       opacity: o,
       pointerEvents: o > 0.55 ? ('auto' as const) : ('none' as const),

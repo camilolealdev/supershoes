@@ -159,6 +159,7 @@ button { cursor: pointer; }
   letter-spacing: -0.01em;
 }
 .pick-cta { display: flex; align-items: center; gap: 22px; }
+.pick .price-lg { color: #f9e9df; text-shadow: 0 2px 14px rgba(0,0,0,0.45); }
 .pick-copy .dry-line { margin-top: 18px; color: #f9e9df; opacity: 0.72; font-size: 13px; }
 .pick-dots {
   position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
@@ -233,7 +234,7 @@ button { cursor: pointer; }
 
 /* ---------- 5 · RETRATOS ---------- */
 .portraits-head { position: absolute; top: 13vh; left: 4.5vw; }
-.portraits-head h2 { font-family: var(--condensed); font-size: clamp(50px, 6vw, 92px); line-height: 0.88; margin: 0 0 14px; }
+.portraits-head h2 { font-family: var(--condensed); font-size: clamp(44px, 4.6vw, 68px); line-height: 0.9; margin: 0 0 12px; }
 .portraits-head p { font-size: 14px; line-height: 1.45; }
 .portrait-card {
   position: absolute; top: 18vh; left: 50%; transform: translateX(-50%);
