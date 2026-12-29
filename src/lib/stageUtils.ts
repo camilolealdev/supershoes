@@ -148,6 +148,7 @@ export function createSun(): {
     fragmentShader: `
       varying vec2 vUv;
       uniform vec3 uFrom; uniform vec3 uTo; uniform float uBurn;
+      float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
       void main(){
         vec2 p = (vUv - 0.5) * 2.0;
         float r = length(p);
@@ -155,11 +156,14 @@ export function createSun(): {
         float burnEdge = uBurn * 1.02;
         float mixAmt = smoothstep(burnEdge - 0.06, burnEdge + 0.02, r);
         vec3 col = mix(uTo, uFrom, mixAmt);
-        float disc = 1.0 - smoothstep(0.78, 0.86, r);
+        float disc = 1.0 - smoothstep(0.76, 0.88, r);
         float edge = smoothstep(0.70, 0.83, r) * (1.0 - smoothstep(0.84, 0.96, r));
         float glow = (1.0 - smoothstep(0.40, 1.0, r)) * 0.55;
         float alpha = clamp(disc + glow, 0.0, 1.0);
         col += edge * 0.28;
+        float dith = hash12(gl_FragCoord.xy) - 0.5;
+        col += dith * 0.012;
+        alpha = clamp(alpha + dith * 0.01, 0.0, 1.0);
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -198,18 +202,29 @@ export function createWetFloor(): {
     fragmentShader: `
       varying vec2 vUv;
       uniform vec3 uColor; uniform vec3 uRoom; uniform float uTime; uniform float uBlock;
-      float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+      float vnoise(vec2 p){
+        vec2 i = floor(p); vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+          mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+          u.y);
+      }
       void main(){
         float x = vUv.x;
         float y = vUv.y;
         float dist = abs(x - 0.62);
         float beam = exp(-dist * dist * 10.0);
-        float streak = 0.55 + 0.45 * sin(x * 180.0 + sin(y * 26.0 + uTime * 0.6) * 2.0);
-        float bands = smoothstep(0.25, 0.95, hash(vec2(floor(x * 150.0), floor(y * 24.0))));
+        float wob = sin(y * 22.0 + uTime * 0.5) * 1.6 + sin(y * 47.0 - uTime * 0.3) * 0.7;
+        float streak = 0.55 + 0.45 * sin(x * 260.0 + wob);
+        float n = vnoise(vec2(x * 160.0, y * 10.0)) * 0.6 + vnoise(vec2(x * 420.0, y * 26.0)) * 0.4;
+        float bands = smoothstep(0.2, 0.9, n);
         float fade = pow(1.0 - y, 0.85);
         float block = 1.0 - uBlock * exp(-pow((x - 0.62) / 0.18, 2.0)) * smoothstep(0.1, 0.55, y);
         float alpha = (beam * (0.35 + 0.65 * streak * bands) * fade * block);
         vec3 col = mix(uRoom, uColor, clamp(alpha * 1.4, 0.0, 1.0));
+        col += (hash12(gl_FragCoord.xy) - 0.5) * 0.012;
         gl_FragColor = vec4(col, clamp(alpha + 0.2, 0.0, 1.0));
       }
     `,

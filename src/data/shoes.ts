@@ -146,6 +146,8 @@ export const SHOES: Shoe[] = ([
       main: '#a4885e', accent: '#9e4b35', sole: '#b96a4b', lace: '#a23e2a',
       plate: '#c4a67a', headline: '#9e4b35', sun: '#e07a5f', room: '#1c120c',
     },
+    birdFact: 'Canta silbidos claros desde el amanecer y defiende el mismo arbusto todo el año.',
+    birdColor: '#f97316',
   },
   {
     id: 'colibri',
@@ -160,6 +162,8 @@ export const SHOES: Shoe[] = ([
       main: '#22b573', accent: '#d4ff3f', sole: '#d4ff3f', lace: '#163d2c',
       plate: '#6ee7b7', headline: '#22b573', sun: '#a3e635', room: '#08170f',
     },
+    birdFact: 'Bate las alas hasta 80 veces por segundo y es el único pájaro que vuela hacia atrás.',
+    birdColor: '#22b573',
   },
   {
     id: 'mirla',
@@ -190,6 +194,8 @@ export const SHOES: Shoe[] = ([
       main: '#e8eef2', accent: '#7dd3fc', sole: '#ffffff', lace: '#94a3b8',
       plate: '#bae6fd', headline: '#38bdf8', sun: '#0ea5e9', room: '#081722',
     },
+    birdFact: 'Espera quieta como una estatua en el agua hasta que el pez pasa, y entonces ataca.',
+    birdColor: '#38bdf8',
   },
   {
     id: 'loro',
@@ -204,6 +210,8 @@ export const SHOES: Shoe[] = ([
       main: '#2f9e44', accent: '#e03131', sole: '#f4f0e4', lace: '#f4f0e4',
       plate: '#69db7c', headline: '#2f9e44', sun: '#f59f00', room: '#0b1a0e',
     },
+    birdFact: 'Vive en los bosques de palma de cera de los Andes y se alimenta de sus frutos.',
+    birdColor: '#2f9e44',
   },
   {
     id: 'aguila',
@@ -218,6 +226,8 @@ export const SHOES: Shoe[] = ([
       main: '#8b5a2b', accent: '#f0e2c8', sole: '#d9c4a3', lace: '#3b2412',
       plate: '#b08968', headline: '#8b5a2b', sun: '#fb923c', room: '#1a1008',
     },
+    birdFact: 'Ve hasta ocho veces mejor que nosotros y caza desde lo alto del bosque.',
+    birdColor: '#b45309',
   },
   {
     id: 'tangara',
@@ -232,6 +242,8 @@ export const SHOES: Shoe[] = ([
       main: '#3b82f6', accent: '#c084fc', sole: '#f5f3ff', lace: '#ede9fe',
       plate: '#93c5fd', headline: '#6366f1', sun: '#a855f7', room: '#0d0b20',
     },
+    birdFact: 'Es de las aves más coloridas de los Andes: azul, violeta y verde en un solo cuerpo.',
+    birdColor: '#6366f1',
   },
   {
     id: 'bienteveo',
@@ -246,6 +258,8 @@ export const SHOES: Shoe[] = ([
       main: '#eab308', accent: '#52525b', sole: '#e4e4e7', lace: '#27272a',
       plate: '#fde047', headline: '#ca8a04', sun: '#facc15', room: '#1c1806',
     },
+    birdFact: 'No para de decir su nombre: un «bienteveo» repetido todo el día.',
+    birdColor: '#ca8a04',
   },
 ] as Omit<Shoe, 'photo' | 'cutPhoto'>[]).map((s) => ({
   ...s,
@@ -261,7 +275,7 @@ export interface Story {
   caption: string;
 }
 
-const STORY_FILES = ['mojados', 'cordones', 'talon', 'congelador', 'suela', 'cepillo'];
+const STORY_SHOES = ['cardenal', 'guacamaya', 'loro', 'garza', 'aguila', 'tangara'];
 
 export const STORIES: Story[] = ([
   {
@@ -306,18 +320,107 @@ export const STORIES: Story[] = ([
     photo: 'stone',
     caption: 'Después del paseo',
   },
-]).map((s, i) => ({ ...s, photo: `/images/stories/${STORY_FILES[i]}.webp` }));
+]).map((s, i) => ({ ...s, photo: `/images/shoes/${STORY_SHOES[i]}.webp` }));
 
-export const PORTRAIT_IDS = ['flamenco', 'guacamaya', 'tucan', 'condor', 'cardenal'];
+export const PORTRAIT_IDS = SHOES.map((s) => s.id);
 
 export const birdPhoto = (id: string): string => `/images/birds/${id}.webp`;
 export const partPhoto = (key: string): string => `/images/parts/${key}.webp`;
 export const partCutPhoto = (key: string): string => `/images/parts/${key}-cut.webp`;
 
 export const LAYERS = [
-  { key: 'upper', name: 'Corte', desc: 'Lo que se ve. Cosido para aguantar el trato.' },
-  { key: 'sock', name: 'Forro', desc: 'Lo suave. Todo lo que tu pie toca.' },
-  { key: 'footbed', name: 'Plantilla', desc: 'Recibe cada paso: talón, empeine, dedos.' },
-  { key: 'springs', name: 'Amortiguación', desc: 'Se comprime al caer, empuja al salir.' },
-  { key: 'sole', name: 'Suela', desc: 'Agarre de caucho. Se queda para que tú sigas.' },
+  { key: 'corte', name: 'Corte', desc: 'Lo que se ve. Cosido para aguantar el trato.' },
+  { key: 'forro', name: 'Forro', desc: 'Lo suave. Todo lo que tu pie toca.' },
+  { key: 'plantilla', name: 'Plantilla', desc: 'Recibe cada paso: talón, empeine, dedos.' },
+  { key: 'amortiguacion', name: 'Amortiguación', desc: 'Se comprime al caer, empuja al salir.' },
+  { key: 'suela', name: 'Suela', desc: 'Agarre de caucho. Se queda para que tú sigas.' },
 ] as const;
+
+export interface BirdInfo {
+  habitat: string;
+  diet: string;
+  size: string;
+  more: string;
+}
+
+/** Ficha de campo de cada ave: se muestra al entrar a su retrato. */
+export const BIRD_INFO: Record<string, BirdInfo> = {
+  cardenal: {
+    habitat: 'Jardines y bordes de bosque',
+    diet: 'Semillas, frutas e insectos',
+    size: '19–23 cm',
+    more: 'El macho y la hembra cantan a dúo, algo poco común entre las aves de Norteamérica. Defenderá el mismo arbusto durante años y volverá a él en cada amanecer.',
+  },
+  tucan: {
+    habitat: 'Selvas y sabanas de Suramérica',
+    diet: 'Frutas, huevos e insectos',
+    size: '55 cm + el pico',
+    more: 'Ese pico enorme es hueco y pesa casi nada: por dentro es pura espuma de hueso. Además le sirve de radiador para soltar el calor del trópico.',
+  },
+  guacamaya: {
+    habitat: 'Bosques húmedos de Centro y Suramérica',
+    diet: 'Semillas duras y frutas',
+    size: '81–96 cm',
+    more: 'Su pico rompe cocos sin esfuerzo. Vive en pareja de por vida y duerme acurrucada junto a su compañera en lo alto de los árboles.',
+  },
+  condor: {
+    habitat: 'Páramos y cumbres de los Andes',
+    diet: 'Carroña',
+    size: 'Envergadura de 3,2 m',
+    more: 'Puede planear durante horas sin mover las alas aprovechando las corrientes térmicas de la montaña. Desde el cielo distingue un animal muerto a varios kilómetros.',
+  },
+  flamenco: {
+    habitat: 'Lagunas saladas y manglares del Caribe',
+    diet: 'Algas y crustáceos microscópicos',
+    size: '110–140 cm',
+    more: 'El rosado no le nace: viene del caroteno de las algas que filtra con el pico cabeza abajo. Los polluelos nacen grises y se tiñen con los años.',
+  },
+  toche: {
+    habitat: 'Bordes de bosque de Colombia y Venezuela',
+    diet: 'Insectos, frutas y néctar',
+    size: '23–27 cm',
+    more: 'Silba melodías claras desde la copa de los árboles y anida en huecos de troncos viejos. Su pecho naranja intenso lo delata a plena luz.',
+  },
+  colibri: {
+    habitat: 'Bosques de montaña de los Andes',
+    diet: 'Néctar e insectos',
+    size: '8–13 cm',
+    more: 'Su corazón late más de mil veces por minuto y necesita comer cada pocos minutos. Es el único pájaro capaz de volar hacia atrás y quedarse quieto en el aire.',
+  },
+  mirla: {
+    habitat: 'Ciudades y bosques andinos',
+    diet: 'Frutas, lombrices e insectos',
+    size: '25–29 cm',
+    more: 'Pariente de los zorzales, abre la garganta antes de que amanezca en la ciudad. Su pico amarillo intenso brilla contra el plumaje negro como una linterna.',
+  },
+  garza: {
+    habitat: 'Humedales, ríos y costas',
+    diet: 'Peces, ranas e insectos acuáticos',
+    size: '80–100 cm',
+    more: 'Caza con el cuello en forma de S: lo mantiene retraído como un resorte y lo dispara en una fracción de segundo para ensartar al pez.',
+  },
+  loro: {
+    habitat: 'Bosques de palma de cera, Andes',
+    diet: 'Frutos de palma e insectos',
+    size: 'Unos 42 cm',
+    more: 'Es una de las aves más amenazadas de Colombia y depende de la palma de cera para anidar y alimentarse. Comunidades enteras vigilan sus dormideros.',
+  },
+  aguila: {
+    habitat: 'Selvas bajas de Centro y Suramérica',
+    diet: 'Monos y perezosos',
+    size: 'Envergadura de 2 m',
+    more: 'La arpía es una de las águilas más grandes del mundo: sus garras miden como las de un oso. Acecha desde lo alto y baja en picada sin hacer ruido.',
+  },
+  tangara: {
+    habitat: 'Bosques húmedos amazónicos y andinos',
+    diet: 'Frutas e insectos',
+    size: '13–14 cm',
+    more: 'Viaja en bandadas mixtas de colores imposibles entre las copas de los árboles. Cada grupo parece una fiesta: turquesa, amarillo, verde y violeta.',
+  },
+  bienteveo: {
+    habitat: 'Jardines, parques y bordes de bosque',
+    diet: 'Insectos, frutas y pequeños vertebrados',
+    size: '21–26 cm',
+    more: 'Debe su nombre a su propio canto, que repite todo el día. Es tan territorial que llega a ahuyentar aves mucho más grandes que él.',
+  },
+};

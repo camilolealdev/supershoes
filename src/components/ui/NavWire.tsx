@@ -8,16 +8,16 @@ import { scrollToScreen } from '@/lib/stage';
 
 export function BrandLogo({ color = '#17120f' }: { color?: string }) {
   return (
-    <svg viewBox="0 0 210 60" className="brand-logo" role="img" aria-label="Supershoes">
+    <svg viewBox="0 0 220 64" className="brand-logo" role="img" aria-label="Supershoes">
       <text
-        x="102" y="34" textAnchor="middle" fill={color}
-        fontFamily="Anton, Impact, sans-serif" fontSize="31"
-        textLength="168" lengthAdjust="spacingAndGlyphs"
-        transform="translate(102 0) skewX(-10) translate(-102 0)"
+        x="104" y="30" textAnchor="middle" fill={color}
+        fontFamily="Anton, Impact, sans-serif" fontSize="30"
+        textLength="174" lengthAdjust="spacingAndGlyphs"
+        transform="translate(104 0) skewX(-10) translate(-104 0)"
       >
         SUPERSHOES
       </text>
-      <path d="M6 42 C40 54 130 58 196 34 L190 24 C124 44 48 42 12 32 Z" fill={color} />
+      <path d="M10 46 C52 58 142 62 206 42 L200 34 C132 50 60 48 16 37 Z" fill={color} />
     </svg>
   );
 }
@@ -55,9 +55,9 @@ export function NavWire() {
   const count = bagCount(bag);
   const total = bag.reduce((s, b) => s + (SHOES.find((x) => x.id === b.shoeId)?.price ?? 0) * b.qty, 0);
 
-  // wire points with sag + pluck oscillation
-  const sag = 14 + pluck * 10;
-  const wirePath = `M 100 28 Q ${500} ${28 + sag} 1440 28`;
+  // wire points with a gentle centered sag + pluck oscillation
+  const sag = 8 + pluck * 8;
+  const wirePath = `M 100 28 Q 750 ${28 + sag} 1440 28`;
 
   return (
     <header className={`nav-wire ${dark ? 'is-dark' : ''}`}>
@@ -88,7 +88,7 @@ export function NavWire() {
         className="nav-bird"
         style={{
           left: `calc(8% + ${active} * (80% / 7))`,
-          transform: `translateX(-50%) translateY(${-Math.sin(pluck * Math.PI) * 8}px)`,
+          transform: `translateX(-58%) translateY(${-Math.sin(pluck * Math.PI) * 4}px)`,
         }}
       >
         <Bird />
@@ -99,7 +99,7 @@ export function NavWire() {
           <path d="M11 14 L11 10 A9 9 0 0 1 29 10 L29 14" fill="none" stroke={color} strokeWidth="3" />
           <path d="M5 14 L35 14 L32 43 L8 43 Z" fill={color} />
         </svg>
-        <span>{count}</span>
+        <span key={count}>{count}</span>
       </button>
 
       <button className="nav-menu-btn" style={{ color }} onClick={() => setMenuOpen((v) => !v)} aria-label="Menú">

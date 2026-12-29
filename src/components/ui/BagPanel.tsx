@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { SHOES, formatCOP } from '@/data/shoes';
 import { useShop, bagTotal } from '@/store/useShop';
+import { scrollToScreen } from '@/lib/stage';
 
 export function BagPanel() {
   const open = useShop((s) => s.bagOpen);
@@ -22,7 +23,12 @@ export function BagPanel() {
           <button onClick={() => setBagOpen(false)} aria-label="Cerrar">✕</button>
         </div>
         {bag.length === 0 ? (
-          <p className="bag-empty">Todavía no hay pares. Elige uno y te acompaña.</p>
+          <div className="bag-empty">
+            <p>Todavía no hay pares.</p>
+            <button className="pill black" onClick={() => { setBagOpen(false); scrollToScreen(0); }}>
+              Elegir mi primer par
+            </button>
+          </div>
         ) : (
           <ul className="bag-list">
             {bag.map((item) => {
@@ -32,13 +38,15 @@ export function BagPanel() {
                   <img className="bag-thumb" src={shoe.photo} alt={shoe.name} />
                   <div className="bag-info">
                     <strong>{shoe.name}</strong>
-                    <span>Talla {item.size} · {formatCOP(shoe.price)}</span>
+                    <span>Talla {item.size} · {formatCOP(shoe.price)} c/u</span>
+                    <span className="bag-line-total">{formatCOP(shoe.price * item.qty)}</span>
                   </div>
                   <div className="bag-qty">
                     <button onClick={() => changeQty(item.key, -1)} aria-label="Quitar uno">−</button>
                     <span>{item.qty}</span>
                     <button onClick={() => changeQty(item.key, 1)} aria-label="Agregar uno">+</button>
                   </div>
+                  <button className="bag-remove" onClick={() => changeQty(item.key, -item.qty)} aria-label={`Quitar ${shoe.name} del bolso`}>✕</button>
                 </li>
               );
             })}
@@ -53,6 +61,7 @@ export function BagPanel() {
           >
             {done ? 'Gracias, esto es una demo' : 'Finalizar compra'}
           </button>
+          <button className="bag-keep" onClick={() => setBagOpen(false)}>Seguir comprando</button>
           <small>Envío a toda Colombia · Demo sin cobro real</small>
         </div>
       </aside>

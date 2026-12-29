@@ -233,12 +233,15 @@ export class ShoeStage {
       ? smooth((m.cam - 0.5) / 0.4)
       : 1 - smooth((m.cam - 1.05) / 0.4);
     const layerY = [0.233, 0.097, -0.04, -0.176, -0.313];
+    // align every part photo toe-right/horizontal: Corte is mirrored, Plantilla/Suela rotated flat
+    const partRot = [0, 0, -0.78, 0, -0.52];
     const { layer, focus } = this.api.lookFocus;
     this.layerPhotos.forEach((p, i) => {
       const mat = p.material as THREE.MeshBasicMaterial;
       mat.opacity = clamp(layerAlpha, 0, 1);
       const lw = Math.min(w * 0.28, h * 0.36) * (i === layer ? 1 + Math.sin(focus * Math.PI) * 0.08 : 1);
-      p.scale.set(lw / 2.1, lw / 2.1, 1);
+      p.scale.set((lw / 2.1) * (i === 0 ? -1 : 1), lw / 2.1, 1);
+      p.rotation.z = partRot[i];
       p.position.set(i === layer ? Math.sin(focus * Math.PI) * 0.22 : 0, layerY[i] * h * explode + h * 0.03 * (1 - explode), -CAM_Z + 1.15);
     });
 

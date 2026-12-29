@@ -101,27 +101,27 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         ctx.translate(x, y + bend * 6);
         ctx.rotate(rot + bend * 0.4);
         ctx.scale(scale, scale);
-        // same logo geometry as BrandLogo (210x60), drawn at 360 units wide
-        ctx.scale(360 / 210, 360 / 210);
-        ctx.translate(-105, -30);
+        // same logo geometry as BrandLogo (220x64), drawn at 360 units wide
+        ctx.scale(360 / 220, 360 / 220);
+        ctx.translate(-110, -32);
         ctx.beginPath();
-        ctx.moveTo(6, 42);
-        ctx.bezierCurveTo(40, 54, 130, 58, 196, 34);
-        ctx.lineTo(190, 24);
-        ctx.bezierCurveTo(124, 44, 48, 42, 12, 32);
+        ctx.moveTo(10, 46);
+        ctx.bezierCurveTo(52, 58, 142, 62, 206, 42);
+        ctx.lineTo(200, 34);
+        ctx.bezierCurveTo(132, 50, 60, 48, 16, 37);
         ctx.closePath();
         ctx.fill();
         ctx.save();
-        ctx.translate(102, 0);
+        ctx.translate(104, 0);
         ctx.transform(1, 0, -0.176, 1, 0, 0);
-        ctx.font = '31px "Anton", Impact, sans-serif';
+        ctx.font = '30px "Anton", Impact, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        const tw = ctx.measureText('SUPERSHOES').width || 168;
-        ctx.scale(168 / tw, 1);
-        ctx.translate(-102, 0);
+        const tw = ctx.measureText('SUPERSHOES').width || 174;
+        ctx.scale(174 / tw, 1);
+        ctx.translate(-104, 0);
         ctx.globalAlpha = alpha * build;
-        ctx.fillText('SUPERSHOES', 102, 34);
+        ctx.fillText('SUPERSHOES', 104, 30);
         ctx.restore();
         ctx.restore();
       }

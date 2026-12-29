@@ -320,19 +320,23 @@ export function createBallRoom(api: StageAPI): Room {
   };
 }
 
-/** Room 5 — Retratos: five lacquered frames with living bird portraits. */
+/** Room 5 — Retratos: a gallery wall of lacquered frames, one per shoe. */
 export function createPortraitsRoom(api: StageAPI): Room {
   const group = new THREE.Group();
   const bg = createBackdrop('#ffffff');
   group.add(bg.mesh);
 
-  const layout: [number, number, number, 'arch' | 'round' | 'rect'][] = [
-    [-0.34, -0.20, 0.92, 'rect'],
-    [-0.09, 0.04, 1.12, 'arch'],
-    [0.16, 0.12, 1.08, 'round'],
-    [0.36, -0.02, 1.02, 'arch'],
-    [0.09, -0.26, 0.96, 'rect'],
-  ];
+  const shapes = ['arch', 'round', 'rect'] as const;
+  const layout: [number, number, number, 'arch' | 'round' | 'rect'][] = PORTRAIT_IDS.map((_, i) => {
+    const col = i % 5;
+    const row = Math.floor(i / 5);
+    return [
+      -0.26 + col * 0.16 + (row === 1 ? 0.015 : 0),
+      0.19 - row * 0.22,
+      0.62 + ((i * 7) % 3) * 0.045,
+      shapes[i % 3],
+    ] as [number, number, number, 'arch' | 'round' | 'rect'];
+  });
 
   const frames = PORTRAIT_IDS.map((id, i) => {
     const shoe = SHOES.find((s) => s.id === id)!;
@@ -389,12 +393,29 @@ export function createPortraitsRoom(api: StageAPI): Room {
     shadow.scale.setScalar(0.7);
     fg.add(shadow);
 
+    // museum label under the frame: shoe name + bird common name
+    const [lc, lctx] = makeCanvas(512, 128);
+    lctx.textAlign = 'center';
+    lctx.fillStyle = '#17120f';
+    lctx.font = '52px "Anton", Impact, sans-serif';
+    lctx.fillText(shoe.name.toUpperCase(), 256, 52);
+    lctx.font = '600 27px "Space Grotesk", Arial, sans-serif';
+    lctx.fillStyle = shoe.palette.main;
+    lctx.fillText(shoe.bird, 256, 94);
+    const labelTex = canvasTexture(lc);
+    const label = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.85, 0.46),
+      new THREE.MeshBasicMaterial({ map: labelTex, transparent: true }),
+    );
+    label.position.set(0, -1.58, 0.32);
+    fg.add(label);
+
     const hit = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.75), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.z = 0.25;
     fg.add(hit);
 
     group.add(fg);
-    return { id, shoe, fg, film, build, hit, baseX: posX * api.width, baseY: posY * ROOM_H, baseScale: scale };
+    return { id, shoe, fg, film, build, label, hit, baseX: posX * api.width, baseY: posY * ROOM_H, baseScale: scale };
   });
 
   return {
@@ -439,6 +460,8 @@ export function createPortraitsRoom(api: StageAPI): Room {
       fm.map?.dispose(); fm.dispose();
       const bm = f.build.material as THREE.MeshBasicMaterial;
       bm.map?.dispose(); bm.dispose(); f.build.geometry.dispose();
+      const lm = f.label.material as THREE.MeshBasicMaterial;
+      lm.map?.dispose(); lm.dispose(); f.label.geometry.dispose();
     }),
   };
 }

@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { BRAND, SHOES, SCREENS, STORIES, LAYERS, formatCOP, birdPhoto, partPhoto } from '@/data/shoes';
+import { BRAND, SHOES, SCREENS, STORIES, LAYERS, BIRD_INFO, formatCOP, birdPhoto, partPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import { useScrollMap } from '@/lib/useScrollMap';
 import { scrollToScreen } from '@/lib/stage';
 import { clamp } from '@/lib/stageUtils';
+import { BrandLogo } from '@/components/ui/NavWire';
 
 function Sizes({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
@@ -30,14 +31,18 @@ export function ScreenOverlays() {
 
   const vis = (i: number) => {
     const o = clamp(1 - Math.abs(m.cam - i) * 1.35, 0, 1);
-    return { opacity: o, pointerEvents: o > 0.55 ? ('auto' as const) : ('none' as const) };
+    return {
+      opacity: o,
+      pointerEvents: o > 0.55 ? ('auto' as const) : ('none' as const),
+      visibility: o > 0.02 ? ('visible' as const) : ('hidden' as const),
+    };
   };
   const layer = clamp(Math.floor(m.hold * LAYERS.length), 0, LAYERS.length - 1);
 
   return (
     <div className="overlays">
       {/* 0 · ELIGE */}
-      <section className="overlay-screen pick" style={vis(0)} aria-hidden={m.room !== 0}>
+      <section className="overlay-screen pick" style={vis(0)} aria-hidden={m.room !== 0} inert={m.room !== 0}>
         <div className="pick-copy">
           <p className="eyebrow" style={{ color: shoe.palette.headline }}>{shoe.bird.toUpperCase()}</p>
           <h1 style={{ color: shoe.palette.headline }}>
@@ -68,7 +73,7 @@ export function ScreenOverlays() {
       </section>
 
       {/* 1 · MIRA */}
-      <section className="overlay-screen look" style={vis(1)} aria-hidden={m.room !== 1}>
+      <section className="overlay-screen look" style={vis(1)} aria-hidden={m.room !== 1} inert={m.room !== 1}>
         <div className="look-head">
           <h2>{shoe.name}</h2>
           <p>{shoe.line}</p>
@@ -76,7 +81,7 @@ export function ScreenOverlays() {
         <svg className="layer-arrows" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
           {LAYERS.map((_, i) => {
             const left = i % 2 === 0;
-            const y = 160 + i * 82;
+            const y = (22 + i * 13.6 + 2.5) * 6;
             const x1 = left ? 240 : 760;
             const x2 = left ? 430 : 570;
             return (
@@ -116,7 +121,7 @@ export function ScreenOverlays() {
       </section>
 
       {/* 2 · FILA */}
-      <section className="overlay-screen line" style={vis(2)} aria-hidden={m.room !== 2}>
+      <section className="overlay-screen line" style={vis(2)} aria-hidden={m.room !== 2} inert={m.room !== 2}>
         <div className="line-buy">
           <div className="line-price">{formatCOP(lineShoe.price)}</div>
           <p>Toca tu talla y lo empacamos.</p>
@@ -137,13 +142,13 @@ export function ScreenOverlays() {
       </section>
 
       {/* 3 · CAMINA */}
-      <section className="overlay-screen walk" style={vis(3)} aria-hidden={m.room !== 3}>
+      <section className="overlay-screen walk" style={vis(3)} aria-hidden={m.room !== 3} inert={m.room !== 3}>
         <p className="walk-note">Nadie dentro todavía.<br />Sigue bajando, ellos siguen caminando.</p>
         <button className="pill outline" onClick={() => scrollToScreen(0)}>Elegir otro par</button>
       </section>
 
       {/* 4 · BOLA */}
-      <section className="overlay-screen ball" style={vis(4)} aria-hidden={m.room !== 4}>
+      <section className="overlay-screen ball" style={vis(4)} aria-hidden={m.room !== 4} inert={m.room !== 4}>
         {picked && (
           <div className="ball-pick-card">
             <img className="card-photo" src={picked.photo} alt={picked.name} />
@@ -174,21 +179,32 @@ export function ScreenOverlays() {
       </section>
 
       {/* 5 · RETRATOS */}
-      <section className="overlay-screen portraits" style={vis(5)} aria-hidden={m.room !== 5}>
+      <section className="overlay-screen portraits" style={vis(5)} aria-hidden={m.room !== 5} inert={m.room !== 5}>
         {!st.portrait ? (
           <div className="portraits-head">
             <h2>Retratos<br />de familia</h2>
-            <p>Cada zapato tiene un pariente.<br />Toca un marco para conocerlo.</p>
+            <p>Trece parientes, trece retratos.<br />Toca un marco para conocerlo.</p>
           </div>
         ) : (
           <div className="portrait-card">
             <img className="card-photo" src={birdPhoto(st.portrait!)} alt={portraitShoe.bird} />
-            <p className="eyebrow">{portraitShoe.bird.toUpperCase()}</p>
+            <p className="eyebrow" style={{ color: portraitShoe.birdColor ?? '#17120f' }}>{portraitShoe.bird.toUpperCase()}</p>
             <h2>{portraitShoe.name}</h2>
             <p className="portrait-fact">{portraitShoe.birdFact}</p>
+            {BIRD_INFO[portraitShoe.id] && (
+              <>
+                <div className="bird-stats">
+                  <div><span>Hábitat</span><strong>{BIRD_INFO[portraitShoe.id].habitat}</strong></div>
+                  <div><span>Dieta</span><strong>{BIRD_INFO[portraitShoe.id].diet}</strong></div>
+                  <div><span>Tamaño</span><strong>{BIRD_INFO[portraitShoe.id].size}</strong></div>
+                </div>
+                <p className="portrait-more">{BIRD_INFO[portraitShoe.id].more}</p>
+              </>
+            )}
             <div className="price-lg">{formatCOP(portraitShoe.price)}</div>
+            <Sizes value={st.size} onChange={st.setSize} />
             <div className="ball-pick-actions">
-              <button className="pill black" onClick={() => st.addToBag(SHOES.findIndex((s) => s.id === st.portrait), st.size)}>Comprar {portraitShoe.name}</button>
+              <button className="pill black" onClick={() => st.addToBag(SHOES.findIndex((s) => s.id === st.portrait), st.size)}>Comprar {portraitShoe.name} · Talla {st.size}</button>
               <button className="pill outline" onClick={() => st.setPortrait(null)}>Volver a la pared</button>
             </div>
           </div>
@@ -196,7 +212,7 @@ export function ScreenOverlays() {
       </section>
 
       {/* 6 · HISTORIAS */}
-      <section className="overlay-screen stories" style={vis(6)} aria-hidden={m.room !== 6}>
+      <section className="overlay-screen stories" style={vis(6)} aria-hidden={m.room !== 6} inert={m.room !== 6}>
         <div className="stories-head">
           <h2>Guardado<br />en una caja</h2>
         </div>
@@ -222,7 +238,7 @@ export function ScreenOverlays() {
       </section>
 
       {/* 7 · NIDO */}
-      <section className="overlay-screen nest" style={vis(7)} aria-hidden={m.room !== 7}>
+      <section className="overlay-screen nest" style={vis(7)} aria-hidden={m.room !== 7} inert={m.room !== 7}>
         <div className="nest-news">
           <h3>Aves nuevas, por correo</h3>
           <form onSubmit={(e) => { e.preventDefault(); setThanks(true); }}>
@@ -236,12 +252,28 @@ export function ScreenOverlays() {
         </div>
         <button className="pill outline drop-another" onClick={() => st.dropAnother()}>Soltar otro zapato</button>
         <footer className="nest-footer">
-          <div>
-            <strong>SUPERSHOES</strong>
-            <span>{BRAND.origin} · Precios en pesos colombianos (COP).</span>
+          <div className="foot-brand">
+            <BrandLogo color="#17120f" />
+            <p>{BRAND.origin}<br />Precios en pesos colombianos (COP).</p>
           </div>
-          <div className="credits">
-            <span>Zapatos, aves y fotografías: modelos y textiles generados para esta demo · Inspirado en Roost (shoe-showcase, CC BY).</span>
+          <nav className="foot-col foot-explore" aria-label="Explorar">
+            <h4>Explora</h4>
+            <div className="foot-links">
+              {SCREENS.map((s, i) => (
+                <button key={s.id} onClick={() => scrollToScreen(i)}>{s.label}</button>
+              ))}
+            </div>
+          </nav>
+          <div className="foot-col">
+            <h4>Ayuda</h4>
+            <span>Envío a toda Colombia</span>
+            <span>Cambios en 30 días (demo)</span>
+            <a href="mailto:hola@supershoes.co">hola@supershoes.co</a>
+          </div>
+          <div className="foot-col foot-legal">
+            <h4>Legal</h4>
+            <span>© 2026 Supershoes · Demo sin cobro real</span>
+            <a href="https://github.com/alagappan567/shoe-showcase" target="_blank" rel="noreferrer">Concepto Roost (CC BY)</a>
             <button onClick={() => scrollToScreen(0)}>Volver arriba ↑</button>
           </div>
         </footer>
