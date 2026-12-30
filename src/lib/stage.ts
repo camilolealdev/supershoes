@@ -48,7 +48,8 @@ export function mapScroll(p: number): ScrollMap {
 
 export function scrollToScreen(i: number, lenis?: Lenis | null): void {
   const target = STARTS[clamp(i, 0, SCREENS.length - 1)] * window.innerHeight;
-  if (lenis) lenis.scrollTo(target, { duration: 1.15 });
+  const active = lenis ?? (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis;
+  if (active) active.scrollTo(target, { duration: 1.15 });
   else window.scrollTo({ top: target, behavior: 'smooth' });
 }
 
@@ -151,6 +152,7 @@ export class ShoeStage {
     });
 
     this.lenis = new Lenis({ smoothWheel: !this.api.reducedMotion, syncTouch: false, wheelMultiplier: 0.95 });
+    (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis = this.lenis;
     gsap.ticker.add(this.tick);
     gsap.ticker.lagSmoothing(0);
 
@@ -345,6 +347,7 @@ export class ShoeStage {
   dispose() {
     this.disposed = true;
     gsap.ticker.remove(this.tick);
+    delete (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis;
     this.lenis.destroy();
     window.removeEventListener('resize', this.resize);
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
