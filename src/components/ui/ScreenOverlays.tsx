@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { BRAND, SHOES, SCREENS, STORIES, LAYERS, BIRD_INFO, formatCOP, birdPhoto, partPhoto } from '@/data/shoes';
+import { BRAND, SHOES, SCREENS, STORIES, LAYERS, BIRD_INFO, formatCOP, birdPhoto, partCutPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import { useScrollMap } from '@/lib/useScrollMap';
 import { scrollToScreen } from '@/lib/stage';
@@ -131,7 +131,7 @@ export function ScreenOverlays() {
           ))}
         </ul>
         <div className="part-photo">
-          <img src={partPhoto(LAYERS[layer].key)} alt={`Detalle de ${LAYERS[layer].name.toLowerCase()}`} />
+          <img src={partCutPhoto(SHOES[st.chosenShoe].id, LAYERS[layer].key)} alt={`Detalle de ${LAYERS[layer].name.toLowerCase()} del ${SHOES[st.chosenShoe].name}`} />
           <span>{LAYERS[layer].name}</span>
         </div>
         <div className="look-buy">

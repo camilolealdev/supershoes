@@ -126,7 +126,7 @@ export class ShoeStage {
     this.layerRoot = new THREE.Group();
     this.camera.add(this.layerRoot);
     this.layerPhotos = LAYERS.map((l) => {
-      const p = createPhotoPlane(partCutPhoto(l.key), 2.1, 1.58);
+      const p = createPhotoPlane(partCutPhoto(SHOES[0].id, l.key), 2.1, 1.58);
       this.layerRoot.add(p);
       return p;
     });
@@ -208,6 +208,18 @@ export class ShoeStage {
       this.heroPhoto = createPhotoPlane(SHOES[index].cutPhoto, 1, 0.75);
       this.heroRoot.add(this.heroPhoto);
       this.heroIndex = index;
+      // reload Mira layer photos tinted for the newly chosen shoe
+      const loader = new THREE.TextureLoader();
+      this.layerPhotos.forEach((p, i) => {
+        const mat = p.material as THREE.MeshBasicMaterial;
+        const old = mat.map;
+        loader.load(partCutPhoto(SHOES[index].id, LAYERS[i].key), (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          mat.map = tex;
+          mat.needsUpdate = true;
+          old?.dispose();
+        });
+      });
     }
     const w = this.api.width;
     const h = this.api.height;

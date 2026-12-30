@@ -621,6 +621,7 @@ export function createNestRoom(api: StageAPI): Room {
       const geoW = (big.mesh.geometry as THREE.PlaneGeometry).parameters.width;
       const s = (api.width * (api.width < 6 ? 0.92 : 1.22)) / geoW;
       big.mesh.scale.set(s, s, 1);
+      big.mesh.position.y = ROOM_H * 0.12 + (api.width < 6 ? 1.1 : 0);
     },
     pointerDown: (nx, ny) => {
       if (!world) return;
@@ -681,7 +682,7 @@ export function createNestRoom(api: StageAPI): Room {
         const p = b.translation();
         const r = b.rotation();
         const m = shoeMeshes[i];
-        m.position.set(p.x, p.y, p.z);
+        m.position.set(p.x, p.y + (api.width < 6 ? 1.1 : 0), p.z);
         m.quaternion.set(r.x, r.y, r.z, r.w);
         m.scale.setScalar(sc);
       });
