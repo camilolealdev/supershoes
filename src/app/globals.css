@@ -433,8 +433,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .story-face { padding: 14px; border-width: 7px; }
   .story-back p { font-size: 13px; }
   .story-controls { bottom: 18px; left: 20px; right: 20px; }
-  .walk-note { bottom: 96px; left: 20px; }
-  .walk .pill { bottom: 96px; right: 20px; }
+  .walk-note { bottom: 96px; left: 20px; max-width: 52vw; }
+  .walk .pill { bottom: 160px; right: 20px; }
   .nest-news { top: 11vh; left: 20px; right: 20px; max-width: none; }
   .nest-news h3 { font-size: 28px; }
   .drop-another { bottom: 304px; }
@@ -464,6 +464,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .look-buy { top: 84px; }
   .look-buy .sizes button { width: 34px; height: 34px; }
   .part-photo { display: none; }
+  .look-actions { display: none; }
   .layer-list { top: 26%; }
 }
 
