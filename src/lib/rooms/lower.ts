@@ -4,7 +4,7 @@ import { useShop } from '@/store/useShop';
 import type { StageAPI, Room } from '@/lib/types';
 import {
   ROOM_H, createBackdrop, createContactShadow, createBigWord, makeCanvas, canvasTexture,
-  createPhotoPlane, clamp, lerp, smooth,
+  createPhotoPlane, worldHeightAt, clamp, lerp, smooth,
 } from '@/lib/stageUtils';
 
 /** Room 3 — Camina: a pair walks by itself in whole steps, painting the letters. */
@@ -13,7 +13,7 @@ export function createWalkRoom(api: StageAPI): Room {
   const bg = createBackdrop('#ffffff');
   group.add(bg.mesh);
 
-  const word = createBigWord('CAMINA', '#e7e5e1', api.width * 1.35, ROOM_H * 0.56, -2.4);
+  const word = createBigWord('CAMINA', '#e7e5e1', api.width * 1.35, (api.width * 1.35) / 4.3, -2.4);
   word.mesh.position.y = ROOM_H * 0.05;
   const paintMat = new THREE.ShaderMaterial({
     transparent: true,
@@ -29,7 +29,7 @@ export function createWalkRoom(api: StageAPI): Room {
       }
     `,
   });
-  const paintWord = createBigWord('CAMINA', SHOES[0].palette.main, api.width * 1.35, ROOM_H * 0.56, -2.38);
+  const paintWord = createBigWord('CAMINA', SHOES[0].palette.main, api.width * 1.35, (api.width * 1.35) / 4.3, -2.38);
   paintWord.mesh.position.y = ROOM_H * 0.05;
   paintMat.uniforms.uMap.value = (paintWord.mesh.material as THREE.MeshBasicMaterial).map;
   paintWord.mesh.material = paintMat;
@@ -66,8 +66,11 @@ export function createWalkRoom(api: StageAPI): Room {
   let jump = 0;
 
   const resize = () => {
-    word.mesh.scale.set(api.width / 13.5, 1, 1);
-    paintWord.mesh.scale.set(api.width / 13.5, 1, 1);
+    const geoW = (word.mesh.geometry as THREE.PlaneGeometry).parameters.width;
+    const visW = worldHeightAt(-2.4) * (api.width / ROOM_H);
+    const s = (visW * 1.12) / geoW;
+    word.mesh.scale.set(s, s, 1);
+    paintWord.mesh.scale.set(s, s, 1);
   };
   resize();
 
@@ -114,10 +117,10 @@ export function createWalkRoom(api: StageAPI): Room {
         if (jump === 0) api.stepJump = 0;
       }
 
-      const stride = Math.min(api.width * 0.14, 1.4);
+      const stride = api.width < 6 ? 0.85 : Math.min(api.width * 0.14, 1.4);
       const baseX = lerp(-api.width * 0.36, api.width * 0.02, stepsCurrent / 8);
       const baseY = -ROOM_H * 0.24;
-      const sc = Math.min(api.width / 13.5, 1.0) * 1.15;
+      const sc = Math.max(0.45, Math.min(api.width / 13.5, 1.0)) * 1.15;
 
       pair.forEach((p, i) => {
         const phase = (stepsCurrent + i * 0.5) * Math.PI * 2;
@@ -268,7 +271,7 @@ export function createBallRoom(api: StageAPI): Room {
       k = lerp(k, targetK, Math.min(1, dt * 4));
       if (st.ballFilter !== lastFilter) { filterFade = 1; lastFilter = st.ballFilter; }
       filterFade = Math.max(0, filterFade - dt * 2);
-      const sc = Math.min(api.width / 13.5, 1.1);
+      const sc = Math.min(1.1, Math.max(0.55, api.width / 13.5));
       const sphereR = 2.1 * sc;
 
       for (let i = 0; i < COUNT; i++) {

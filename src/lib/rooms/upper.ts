@@ -234,7 +234,7 @@ export function createLookRoom(api: StageAPI): Room {
 export function createLineRoom(api: StageAPI): Room {
   const group = new THREE.Group();
   const bg = createBackdrop('#ffffff');
-  const big = createBigWord(SHOES[0].name.toUpperCase(), SHOES[0].palette.headline, api.width * 1.2, ROOM_H * 0.86, -2.4);
+  const big = createBigWord(SHOES[0].name.toUpperCase(), SHOES[0].palette.headline, api.width * 1.2, (api.width * 1.2) / 2.6, -2.4);
   group.add(bg.mesh, big.mesh);
 
   // bent rail
@@ -295,8 +295,10 @@ export function createLineRoom(api: StageAPI): Room {
   let frontScale = 1;
 
   const resize = () => {
-    const w = api.width;
-    big.mesh.scale.set(w / 13.5, 1, 1);
+    const geoW = (big.mesh.geometry as THREE.PlaneGeometry).parameters.width;
+    const visW = worldHeightAt(-2.4) * (api.width / ROOM_H);
+    const s = (visW * 1.12) / geoW;
+    big.mesh.scale.set(s, s, 1);
     big.mesh.position.y = ROOM_H * 0.05;
   };
   resize();
@@ -340,7 +342,7 @@ export function createLineRoom(api: StageAPI): Room {
       // spring towards target, plus landing bump
       railPos = lerp(railPos, target, Math.min(1, dt * 5.5));
       bump = Math.max(0, bump - dt * 2.6);
-      const baseScale = Math.min(api.width / 13.5, 1.05);
+      const baseScale = api.width < 6 ? 0.42 : Math.min(api.width / 13.5, 1.05);
 
       carriers.forEach((item, i) => {
         const u = clamp(0.5 + (i - railPos) * 0.072, -0.15, 1.15);

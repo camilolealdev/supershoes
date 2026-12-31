@@ -76,7 +76,7 @@ export function NavWire() {
           <button
             key={s.id}
             className={`nav-word ${active === i ? 'active' : ''}`}
-            style={{ color, left: `calc(15% + ${i} * (77% / 7))` }}
+            style={{ color, left: `calc(18% + ${i} * (74% / 7))` }}
             onClick={() => { setMenuOpen(false); scrollToScreen(i); }}
           >
             {s.label}
@@ -87,7 +87,7 @@ export function NavWire() {
       <div
         className="nav-bird"
         style={{
-          left: `calc(15% + ${active} * (77% / 7))`,
+          left: `calc(18% + ${active} * (74% / 7))`,
           transform: `translateX(-58%) translateY(${-Math.sin(pluck * Math.PI) * 4}px)`,
         }}
       >
