@@ -46,10 +46,24 @@ export function mapScroll(p: number): ScrollMap {
   return { cam: 7, room: 7, hold: 1, trans: 0, p: clamped };
 }
 
+/** Lock/unlock page scroll while a modal card (Retratos/Bola/bolso) is open,
+ *  so the card keeps its own scrolling and never scrolls away underneath. */
+export function setScrollLocked(locked: boolean): void {
+  const lenis = (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis;
+  if (lenis) {
+    if (locked) lenis.stop(); else lenis.start();
+  }
+  document.documentElement.classList.toggle('ui-scroll-locked', locked);
+}
+
 export function scrollToScreen(i: number, lenis?: Lenis | null): void {
   const target = STARTS[clamp(i, 0, SCREENS.length - 1)] * window.innerHeight;
   const active = lenis ?? (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis;
-  if (active) active.scrollTo(target, { duration: 1.15 });
+  // navigating away closes any open ficha and releases the scroll lock
+  const st = useShop.getState();
+  if (st.portrait !== null) st.setPortrait(null);
+  if (st.ballPick !== null) st.setBallPick(null);
+  if (active) { active.start(); active.scrollTo(target, { duration: 1.15 }); }
   else window.scrollTo({ top: target, behavior: 'smooth' });
 }
 
@@ -153,6 +167,7 @@ export class ShoeStage {
 
     this.lenis = new Lenis({ smoothWheel: !this.api.reducedMotion, syncTouch: false, wheelMultiplier: 0.95 });
     (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis = this.lenis;
+    (window as unknown as { __supershoesStage?: ShoeStage }).__supershoesStage = this;
     gsap.ticker.add(this.tick);
     gsap.ticker.lagSmoothing(0);
 
@@ -225,10 +240,10 @@ export class ShoeStage {
     }
     const w = this.api.width;
     const h = this.api.height;
-    const pickW = Math.min(w * 0.78, h * 1.02);
+    const pickW = Math.min(w * 0.72, h * 0.94);
     const lineW = Math.min(w * 0.54, h * 0.74);
     const f = m.cam <= 1 ? smooth(m.cam) : smooth(m.cam - 1);
-    const a = m.cam <= 1 ? { x: w * 0.14, y: h * 0.03, pw: pickW } : { x: 0, y: -h * 0.04, pw: pickW * 0.55 };
+    const a = m.cam <= 1 ? { x: w * 0.19, y: h * 0.03, pw: pickW } : { x: 0, y: -h * 0.04, pw: pickW * 0.55 };
     const b = m.cam <= 1 ? { x: 0, y: -h * 0.04, pw: pickW * 0.55 } : { x: 0, y: -h * 0.05, pw: lineW };
     const bob = m.cam < 0.9 ? Math.sin(t * 1.1) * 0.05 : 0;
     this.heroRoot.position.set(lerp(a.x, b.x, f), lerp(a.y, b.y, f) + bob, -CAM_Z + 0.9);
@@ -349,6 +364,7 @@ export class ShoeStage {
     this.disposed = true;
     gsap.ticker.remove(this.tick);
     delete (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis;
+    delete (window as unknown as { __supershoesStage?: ShoeStage }).__supershoesStage;
     this.lenis.destroy();
     window.removeEventListener('resize', this.resize);
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);

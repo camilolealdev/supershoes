@@ -53,7 +53,9 @@ function drawHeroBackground(
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, w, hy + 1);
 
-  const cx = w * 0.63, cy = h * 0.4, r = h * 0.34;
+  // portrait: keep the sun up-right behind the shoe so the headline stays on the dark wall
+  const portrait = w / h < 1;
+  const cx = w * (portrait ? 0.8 : 0.63), cy = h * (portrait ? 0.3 : 0.4), r = h * (portrait ? 0.19 : 0.34);
   ctx.save();
   ctx.translate(cx, cy);
   if (burn < 1) {
@@ -328,20 +330,36 @@ export function createLineRoom(api: StageAPI): Room {
       useShop.getState().setLineTarget(next);
     },
     pointerUp: (nx, ny) => {
-      // tap (not drag) on a shoe or its plate brings it to the front
+      // Tap (not drag) on a shoe or its plate brings it to the front.
+      // Raycast alone fails here: the front shoe's transparent photo plane
+      // covers its neighbours, so we pick the carrier whose projected
+      // centre (shoe + plate) is nearest the tap instead.
       if (api.lineDragStart === undefined) return;
       const moved = Math.abs(nx - api.lineDragStart);
       api.lineDragStart = undefined;
       if (moved > 0.012) return;
-      api.raycaster.setFromCamera(new THREE.Vector2(nx * 2 - 1, -(ny * 2 - 1)), api.camera);
-      const hits = api.raycaster.intersectObjects(carriers.map((c) => c.c), true);
-      if (!hits.length) return;
-      let o: THREE.Object3D | null = hits[0].object;
-      while (o && o.userData.carrierIndex === undefined) o = o.parent;
-      const idx = o?.userData.carrierIndex as number | undefined;
-      if (idx !== undefined) {
-        setTarget(idx);
-        useShop.getState().setLineTarget(idx);
+      api.scene.updateMatrixWorld(true);
+      const tapX = nx * window.innerWidth;
+      const tapY = ny * window.innerHeight;
+      const v = new THREE.Vector3();
+      let best = -1;
+      let bestDx = Infinity;
+      carriers.forEach((item, i) => {
+        item.c.getWorldPosition(v);
+        v.y += 0.42 * item.c.scale.y;
+        v.project(api.camera);
+        const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        const dx = Math.abs(sx - tapX);
+        const dy = Math.abs(sy - tapY);
+        if (dx < bestDx && dy < window.innerHeight * 0.3) {
+          bestDx = dx;
+          best = i;
+        }
+      });
+      if (best >= 0 && bestDx < window.innerWidth * 0.09) {
+        setTarget(best);
+        useShop.getState().setLineTarget(best);
       }
     },
     update: (t, dt, cam, _hold, _trans, active) => {

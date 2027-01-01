@@ -104,12 +104,23 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         // same logo geometry as BrandLogo (224x78), drawn at 360 units wide
         ctx.scale(360 / 224, 360 / 224);
         ctx.translate(-112, -39);
-        ctx.lineWidth = 5;
-        ctx.lineCap = 'round';
+        // tapered wing (two filled feathers), matching BrandLogo
         ctx.beginPath();
-        ctx.moveTo(122, 14);
-        ctx.quadraticCurveTo(164, 0, 206, 10);
-        ctx.stroke();
+        ctx.moveTo(118, 22);
+        ctx.quadraticCurveTo(162, 2, 211, 10);
+        ctx.quadraticCurveTo(166, 8, 129, 28);
+        ctx.quadraticCurveTo(120, 30, 118, 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.beginPath();
+        ctx.moveTo(134, 29);
+        ctx.quadraticCurveTo(169, 14, 203, 17);
+        ctx.quadraticCurveTo(171, 21, 140, 33);
+        ctx.quadraticCurveTo(134, 33, 134, 29);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = alpha;
         ctx.beginPath();
         ctx.moveTo(10, 46);
         ctx.bezierCurveTo(52, 58, 142, 62, 206, 42);

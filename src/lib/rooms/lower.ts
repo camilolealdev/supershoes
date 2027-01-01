@@ -225,6 +225,7 @@ export function createBallRoom(api: StageAPI): Room {
   let lastFilter = 'todo';
   let pickedBuild: THREE.Mesh | null = null;
   let pickedIndex: number | null = -1;
+  let ballDown: { x: number; y: number } | null = null;
 
   const pickedGroup = new THREE.Group();
   group.add(pickedGroup);
@@ -247,10 +248,20 @@ export function createBallRoom(api: StageAPI): Room {
     group,
     resize,
     pointerDown: (nx, ny) => {
+      // Remember the press; the pick happens on release (tap), so starting
+      // a drag to spin the ball never opens a card by accident.
+      ballDown = { x: nx, y: ny };
+    },
+    pointerUp: (nx, ny) => {
+      if (!ballDown) return;
+      const moved = Math.hypot(nx - ballDown.x, ny - ballDown.y);
+      ballDown = null;
+      if (moved > 0.02) return;
       const st = useShop.getState();
       if (st.ballPick !== null) return;
+      api.scene.updateMatrixWorld(true);
       api.raycaster.setFromCamera(new THREE.Vector2(nx * 2 - 1, -(ny * 2 - 1)), api.camera);
-      const hits = api.raycaster.intersectObjects(insts);
+      const hits = api.raycaster.intersectObjects(insts.filter((m) => m.visible));
       if (hits.length) api.setBallPick(hits[0].object.userData.shoeIndex as number);
     },
     pointerMove: (_nx, _ny, down) => {

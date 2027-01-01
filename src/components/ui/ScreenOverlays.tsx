@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BRAND, SHOES, SCREENS, STORIES, LAYERS, BIRD_INFO, formatCOP, birdPhoto, partCutPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import { useScrollMap } from '@/lib/useScrollMap';
-import { scrollToScreen } from '@/lib/stage';
+import { scrollToScreen, setScrollLocked } from '@/lib/stage';
 import { clamp } from '@/lib/stageUtils';
 import { BrandLogo } from '@/components/ui/NavWire';
 
@@ -56,6 +56,12 @@ export function ScreenOverlays() {
   const [thanks, setThanks] = useState(false);
   const [showShoeDesc, setShowShoeDesc] = useState(false);
   useEffect(() => { setShowShoeDesc(false); }, [st.portrait]);
+  // While a ficha is open the background stays put: the card scrolls itself.
+  useEffect(() => {
+    const locked = st.portrait !== null || st.ballPick !== null;
+    setScrollLocked(locked);
+    return () => setScrollLocked(false);
+  }, [st.portrait, st.ballPick]);
   const cutLabel = portraitShoe.cut === 'bota' ? 'Bota de caña alta' : portraitShoe.cut === 'alta' ? 'Caña alta' : 'Caña baja';
 
   const vis = (i: number) => {

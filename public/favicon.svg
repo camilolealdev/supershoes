@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 78">
   <rect width="224" height="78" rx="12" fill="#17120f"/>
-  <path d="M122 14 Q164 0 206 10" fill="none" stroke="#f9e9df" stroke-width="5" stroke-linecap="round"/>
-  <path d="M206 9 L219 13 L205 18 Z" fill="#f9e9df"/>
+  <path d="M118 22 Q162 2 211 10 Q166 8 129 28 Q120 30 118 22 Z" fill="#f9e9df"/>
+  <path d="M134 29 Q169 14 203 17 Q171 21 140 33 Q134 33 134 29 Z" fill="#f9e9df" opacity="0.75"/>
   <text x="104" y="34" text-anchor="middle" fill="#f9e9df" font-family="Anton, Impact, sans-serif" font-size="30" textLength="176" lengthAdjust="spacingAndGlyphs" transform="translate(104 0) skewX(-10) translate(-104 0)">SUPERBIRD</text>
   <path d="M10 46 C52 58 142 62 206 42 L200 34 C132 50 60 48 16 37 Z" fill="#f9e9df"/>
   <text x="112" y="72" text-anchor="middle" fill="#f9e9df" opacity="0.85" font-family="'Archivo Black', Impact, sans-serif" font-size="14" letter-spacing="7">SHOES</text>

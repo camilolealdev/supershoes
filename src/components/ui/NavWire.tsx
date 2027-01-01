@@ -9,8 +9,9 @@ import { scrollToScreen } from '@/lib/stage';
 export function BrandLogo({ color = '#17120f', compact = false }: { color?: string; compact?: boolean }) {
   return (
     <svg viewBox={compact ? '0 0 224 64' : '0 0 224 78'} className="brand-logo" role="img" aria-label="Superbird Shoes">
-      {/* wing sweeping over BIRD */}
-      <path d="M120 16 Q163 0 206 11" fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" />
+      {/* tapered wing sweeping over BIRD: two feathers, pointed tip */}
+      <path d="M118 22 Q162 2 211 10 Q166 8 129 28 Q120 30 118 22 Z" fill={color} />
+      <path d="M134 29 Q169 14 203 17 Q171 21 140 33 Q134 33 134 29 Z" fill={color} opacity="0.75" />
       <text
         x="104" y="34" textAnchor="middle" fill={color}
         fontFamily="Anton, Impact, sans-serif" fontSize="30"
