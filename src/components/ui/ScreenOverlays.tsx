@@ -59,7 +59,7 @@ export function ScreenOverlays() {
   const cutLabel = portraitShoe.cut === 'bota' ? 'Bota de caña alta' : portraitShoe.cut === 'alta' ? 'Caña alta' : 'Caña baja';
 
   const vis = (i: number) => {
-    const o = clamp(1 - Math.abs(m.cam - i) * 2.2, 0, 1);
+    const o = clamp(1 - Math.abs(m.cam - i) * 3, 0, 1);
     return {
       opacity: o,
       // nunca capturar: los botones ya tienen pointer-events:auto por CSS y el
@@ -182,7 +182,7 @@ export function ScreenOverlays() {
       {/* 4 · BOLA */}
       <section className="overlay-screen ball" style={vis(4)} aria-hidden={m.room !== 4} inert={m.room !== 4}>
         {picked && (
-          <div className="ball-pick-card">
+          <div className="ball-pick-card" data-lenis-prevent>
             <img className="card-photo" src={picked.photo} alt={picked.name} />
             <p className="eyebrow">{picked.bird.toUpperCase()}</p>
             <h2>{picked.name}</h2>
@@ -218,7 +218,7 @@ export function ScreenOverlays() {
             <p>Trece parientes, trece retratos.<br />Toca un marco para conocerlo.</p>
           </div>
         ) : (
-          <div className="portrait-card">
+          <div className="portrait-card" data-lenis-prevent>
             <img className="card-photo" src={birdPhoto(st.portrait!)} alt={portraitShoe.bird} />
             <p className="eyebrow" style={{ color: portraitShoe.birdColor ?? '#17120f' }}>{portraitShoe.bird.toUpperCase()}</p>
             <h2>{portraitShoe.name}</h2>

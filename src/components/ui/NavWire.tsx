@@ -6,12 +6,11 @@ import { useShop, bagCount } from '@/store/useShop';
 import { useScrollMap } from '@/lib/useScrollMap';
 import { scrollToScreen } from '@/lib/stage';
 
-export function BrandLogo({ color = '#17120f' }: { color?: string }) {
+export function BrandLogo({ color = '#17120f', compact = false }: { color?: string; compact?: boolean }) {
   return (
-    <svg viewBox="0 0 224 78" className="brand-logo" role="img" aria-label="Superbird Shoes">
-      {/* wing sweeping over BIRD + beak tip */}
-      <path d="M122 14 Q164 0 206 10" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" />
-      <path d="M206 9 L219 13 L205 18 Z" fill={color} />
+    <svg viewBox={compact ? '0 0 224 64' : '0 0 224 78'} className="brand-logo" role="img" aria-label="Superbird Shoes">
+      {/* wing sweeping over BIRD */}
+      <path d="M120 16 Q163 0 206 11" fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" />
       <text
         x="104" y="34" textAnchor="middle" fill={color}
         fontFamily="Anton, Impact, sans-serif" fontSize="30"
@@ -21,12 +20,14 @@ export function BrandLogo({ color = '#17120f' }: { color?: string }) {
         SUPERBIRD
       </text>
       <path d="M10 46 C52 58 142 62 206 42 L200 34 C132 50 60 48 16 37 Z" fill={color} />
-      <text
-        x="112" y="72" textAnchor="middle" fill={color} opacity="0.85"
-        fontFamily="'Archivo Black', Impact, sans-serif" fontSize="14" letterSpacing="7"
-      >
-        SHOES
-      </text>
+      {!compact && (
+        <text
+          x="112" y="72" textAnchor="middle" fill={color} opacity="0.85"
+          fontFamily="'Archivo Black', Impact, sans-serif" fontSize="14" letterSpacing="7"
+        >
+          SHOES
+        </text>
+      )}
     </svg>
   );
 }
@@ -71,7 +72,7 @@ export function NavWire() {
   return (
     <header className={`nav-wire ${dark ? 'is-dark' : ''}`}>
       <button className="nav-logo-btn" onClick={() => scrollToScreen(0)} aria-label="Ir al inicio">
-        <BrandLogo color={dark ? '#f9e9df' : '#17120f'} />
+        <BrandLogo compact color={dark ? '#f9e9df' : '#17120f'} />
       </button>
 
       <svg className="nav-svg" viewBox="0 0 1500 70" preserveAspectRatio="none" aria-hidden="true">

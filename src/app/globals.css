@@ -262,7 +262,10 @@ button { cursor: pointer; }
 .shoe-desc-inner img { width: 96px; height: 72px; object-fit: contain; flex: none; }
 .shoe-desc-line { margin: 0; font-size: 13px; line-height: 1.5; text-align: left; }
 .shoe-desc-meta { margin: 4px 0 0; font-size: 11px; opacity: 0.65; text-align: left; }
-.portrait-card { max-height: 88vh; overflow-y: auto; }
+.portrait-card { max-height: 88vh; overflow-y: auto; pointer-events: auto; overscroll-behavior: contain; }
+.ball-pick-card { pointer-events: auto; overscroll-behavior: contain; }
+.nav-word { text-shadow: 0 1px 6px rgba(255,255,255,0.35); }
+.nav-wire.is-dark .nav-word { text-shadow: 0 1px 8px rgba(0,0,0,0.55); }
 .shoe360 { margin: 14px 0 6px; perspective: 800px; touch-action: pan-y; cursor: grab; user-select: none; pointer-events: auto; }
 .pick-hint {
   position: absolute; bottom: 66px; left: 50%; transform: translateX(-50%);

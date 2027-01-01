@@ -17,7 +17,7 @@ export function BagPanel() {
 
   return (
     <div className="bag-backdrop" onClick={() => setBagOpen(false)}>
-      <aside className="bag-panel ui-layer" onClick={(e) => e.stopPropagation()} aria-label="Tu bolso">
+      <aside className="bag-panel ui-layer" data-lenis-prevent onClick={(e) => e.stopPropagation()} aria-label="Tu bolso">
         <div className="bag-head">
           <h2>Tu bolso</h2>
           <button onClick={() => setBagOpen(false)} aria-label="Cerrar">✕</button>

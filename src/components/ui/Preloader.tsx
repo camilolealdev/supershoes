@@ -111,12 +111,6 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         ctx.quadraticCurveTo(164, 0, 206, 10);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(206, 9);
-        ctx.lineTo(219, 13);
-        ctx.lineTo(205, 18);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
         ctx.moveTo(10, 46);
         ctx.bezierCurveTo(52, 58, 142, 62, 206, 42);
         ctx.lineTo(200, 34);
