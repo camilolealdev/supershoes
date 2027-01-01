@@ -247,8 +247,7 @@ export class ShoeStage {
       ? smooth((m.cam - 0.5) / 0.4)
       : 1 - smooth((m.cam - 1.05) / 0.4);
     const layerY = [0.24, 0.125, 0.01, -0.105, -0.22];
-    // align every part photo toe-right/horizontal: Corte is mirrored, Plantilla/Suela rotated flat
-    const partRot = [0, 0, -0.78, 0, -0.52];
+    // specific per-shoe slices are already side-profile horizontal, toe right
     const { layer, focus } = this.api.lookFocus;
     this.layerPhotos.forEach((p, i) => {
       const mat = p.material as THREE.MeshBasicMaterial;
@@ -257,7 +256,6 @@ export class ShoeStage {
       const asp = (p.userData.imgAspect as number) || 1.33;
       const dh = Math.min(0.98, lw / asp);
       p.scale.set((dh * asp) / 2.1, dh / 1.58, 1);
-      p.rotation.z = partRot[i];
       p.position.set(i === layer ? Math.sin(focus * Math.PI) * 0.22 : 0, layerY[i] * h * explode + h * 0.03 * (1 - explode), -CAM_Z + 1.15);
     });
 
