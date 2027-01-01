@@ -145,6 +145,8 @@ export function createPhotoPlane(url: string, w = 1, h = 0.75): THREE.Mesh {
     tex.colorSpace = THREE.SRGBColorSpace;
     mat.map = tex;
     mat.needsUpdate = true;
+    const img = tex.image as HTMLImageElement;
+    if (img?.width && img?.height) mesh.userData.imgAspect = img.width / img.height;
     mesh.visible = true;
   });
   return mesh;

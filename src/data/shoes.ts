@@ -325,11 +325,9 @@ export const STORIES: Story[] = ([
 export const PORTRAIT_IDS = SHOES.map((s) => s.id);
 
 export const birdPhoto = (id: string): string => `/images/birds/${id}.webp`;
-/** Per-shoe tinted layer cutouts (corte/forro/amortiguacion); plantilla/suela are shared. */
+/** Specific per-shoe layer cutouts sliced from that shoe's own exploded photo. */
 export const partCutPhoto = (shoeId: string, key: string): string =>
-  key === 'plantilla' || key === 'suela'
-    ? `/images/parts/${key}-cut.webp`
-    : `/images/parts/${shoeId}/${key}-cut.webp`;
+  `/images/parts/${shoeId}/${key}-cut.webp`;
 
 export const LAYERS = [
   { key: 'corte', name: 'Corte', desc: 'Lo que se ve. Cosido para aguantar el trato.' },

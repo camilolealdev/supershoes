@@ -254,7 +254,9 @@ export class ShoeStage {
       const mat = p.material as THREE.MeshBasicMaterial;
       mat.opacity = clamp(layerAlpha, 0, 1);
       const lw = Math.min(w * 0.24, h * 0.3) * (i === layer ? 1 + Math.sin(focus * Math.PI) * 0.08 : 1);
-      p.scale.set((lw / 2.1) * (i === 0 ? -1 : 1), lw / 2.1, 1);
+      const asp = (p.userData.imgAspect as number) || 1.33;
+      const dh = Math.min(0.98, lw / asp);
+      p.scale.set((dh * asp) / 2.1, dh / 1.58, 1);
       p.rotation.z = partRot[i];
       p.position.set(i === layer ? Math.sin(focus * Math.PI) * 0.22 : 0, layerY[i] * h * explode + h * 0.03 * (1 - explode), -CAM_Z + 1.15);
     });
