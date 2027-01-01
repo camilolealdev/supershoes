@@ -345,7 +345,7 @@ export function createLineRoom(api: StageAPI): Room {
       const baseScale = api.width < 6 ? 0.42 : Math.min(api.width / 13.5, 1.05);
 
       carriers.forEach((item, i) => {
-        const u = clamp(0.5 + (i - railPos) * 0.072, -0.15, 1.15);
+        const u = clamp(0.5 + (i - railPos) * 0.072, 0, 1);
         const p = railCurve.getPoint(u);
         const isFront = i === index;
         const hop = isFront ? Math.sin(clamp(bump, 0, 1) * Math.PI) * 0.42 : 0;
