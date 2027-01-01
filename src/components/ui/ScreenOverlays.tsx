@@ -62,7 +62,9 @@ export function ScreenOverlays() {
     const o = clamp(1 - Math.abs(m.cam - i) * 2.2, 0, 1);
     return {
       opacity: o,
-      pointerEvents: o > 0.55 ? ('auto' as const) : ('none' as const),
+      // nunca capturar: los botones ya tienen pointer-events:auto por CSS y el
+      // resto debe llegar al canvas (arrastre de Fila, giros, toques en Retratos)
+      pointerEvents: 'none' as const,
       visibility: o > 0.02 ? ('visible' as const) : ('hidden' as const),
     };
   };
