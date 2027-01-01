@@ -167,7 +167,6 @@ export class ShoeStage {
 
     this.lenis = new Lenis({ smoothWheel: !this.api.reducedMotion, syncTouch: false, wheelMultiplier: 0.95 });
     (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis = this.lenis;
-    (window as unknown as { __supershoesStage?: ShoeStage }).__supershoesStage = this;
     gsap.ticker.add(this.tick);
     gsap.ticker.lagSmoothing(0);
 
@@ -364,7 +363,6 @@ export class ShoeStage {
     this.disposed = true;
     gsap.ticker.remove(this.tick);
     delete (window as unknown as { __supershoesLenis?: Lenis }).__supershoesLenis;
-    delete (window as unknown as { __supershoesStage?: ShoeStage }).__supershoesStage;
     this.lenis.destroy();
     window.removeEventListener('resize', this.resize);
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
