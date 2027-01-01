@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BRAND, SHOES, SCREENS, STORIES, LAYERS, BIRD_INFO, formatCOP, birdPhoto, partCutPhoto } from '@/data/shoes';
 import { useShop } from '@/store/useShop';
 import { useScrollMap } from '@/lib/useScrollMap';
@@ -54,6 +54,9 @@ export function ScreenOverlays() {
   const picked = st.ballPick !== null ? SHOES[st.ballPick] : null;
   const [email, setEmail] = useState('');
   const [thanks, setThanks] = useState(false);
+  const [showShoeDesc, setShowShoeDesc] = useState(false);
+  useEffect(() => { setShowShoeDesc(false); }, [st.portrait]);
+  const cutLabel = portraitShoe.cut === 'bota' ? 'Bota de caña alta' : portraitShoe.cut === 'alta' ? 'Caña alta' : 'Caña baja';
 
   const vis = (i: number) => {
     const o = clamp(1 - Math.abs(m.cam - i) * 2.2, 0, 1);
@@ -227,6 +230,18 @@ export function ScreenOverlays() {
                 <p className="portrait-more">{BIRD_INFO[portraitShoe.id].more}</p>
               </>
             )}
+            <button className="pill outline small desc-toggle" onClick={() => setShowShoeDesc((v) => !v)} aria-expanded={showShoeDesc}>
+              {showShoeDesc ? 'Ocultar descripción' : 'Ver descripción del calzado'} {showShoeDesc ? '▲' : '▼'}
+            </button>
+            <div className={`shoe-desc ${showShoeDesc ? 'open' : ''}`}>
+              <div className="shoe-desc-inner">
+                <img src={portraitShoe.cutPhoto} alt={portraitShoe.name} />
+                <div>
+                  <p className="shoe-desc-line">{portraitShoe.line}</p>
+                  <p className="shoe-desc-meta">{cutLabel} · Patrón {portraitShoe.pattern} · {formatCOP(portraitShoe.price)}</p>
+                </div>
+              </div>
+            </div>
             <Shoe360 src={portraitShoe.cutPhoto} name={portraitShoe.name} />
             <div className="price-lg">{formatCOP(portraitShoe.price)}</div>
             <Sizes value={st.size} onChange={st.setSize} />

@@ -283,6 +283,9 @@ export class ShoeStage {
     this.lastPointerY = e.clientY;
     this.swipeUsed = false;
     this.canvas.setPointerCapture(e.pointerId);
+    const nx = e.clientX / window.innerWidth;
+    const ny = e.clientY / window.innerHeight;
+    this.rooms[this.currentScreen]?.pointerDown?.(nx, ny, mapScroll(window.scrollY / window.innerHeight).cam);
   };
 
   private onPointerMove = (e: PointerEvent) => {
@@ -309,9 +312,8 @@ export class ShoeStage {
     if (this.currentScreen === 0 && Math.abs(e.clientX - this.pointerStartX) > 48 && Math.abs(e.clientX - this.pointerStartX) > Math.abs(e.clientY - this.pointerStartY)) {
       const st = useShop.getState();
       st.setActiveShoe(st.activeShoe + (e.clientX < this.pointerStartX ? 1 : -1));
-    } else {
-      room?.pointerDown?.(nx, ny, mapScroll(window.scrollY / window.innerHeight).cam);
     }
+    void nx; void ny;
     room?.pointerUp?.();
   };
 
