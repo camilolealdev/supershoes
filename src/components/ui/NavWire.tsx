@@ -8,16 +8,25 @@ import { scrollToScreen } from '@/lib/stage';
 
 export function BrandLogo({ color = '#17120f' }: { color?: string }) {
   return (
-    <svg viewBox="0 0 220 64" className="brand-logo" role="img" aria-label="Supershoes">
+    <svg viewBox="0 0 224 78" className="brand-logo" role="img" aria-label="Superbird Shoes">
+      {/* wing sweeping over BIRD + beak tip */}
+      <path d="M122 14 Q164 0 206 10" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" />
+      <path d="M206 9 L219 13 L205 18 Z" fill={color} />
       <text
-        x="104" y="30" textAnchor="middle" fill={color}
+        x="104" y="34" textAnchor="middle" fill={color}
         fontFamily="Anton, Impact, sans-serif" fontSize="30"
-        textLength="174" lengthAdjust="spacingAndGlyphs"
+        textLength="176" lengthAdjust="spacingAndGlyphs"
         transform="translate(104 0) skewX(-10) translate(-104 0)"
       >
-        SUPERSHOES
+        SUPERBIRD
       </text>
       <path d="M10 46 C52 58 142 62 206 42 L200 34 C132 50 60 48 16 37 Z" fill={color} />
+      <text
+        x="112" y="72" textAnchor="middle" fill={color} opacity="0.85"
+        fontFamily="'Archivo Black', Impact, sans-serif" fontSize="14" letterSpacing="7"
+      >
+        SHOES
+      </text>
     </svg>
   );
 }
@@ -39,7 +48,7 @@ export function NavWire() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pluck, setPluck] = useState(0);
   const active = Math.round(Math.min(7, Math.max(0, m.cam)));
-  const dark = m.cam < 0.55;
+  const dark = m.cam < 0.88;
   const color = dark ? '#f9e9df' : '#17120f';
   const prevActive = useRef(active);
 

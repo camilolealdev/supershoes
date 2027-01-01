@@ -26,6 +26,6 @@ export interface Room {
   update: (t: number, dt: number, cam: number, hold: number, trans: number, active: boolean) => void;
   pointerDown?: (nx: number, ny: number, cam: number) => void;
   pointerMove?: (nx: number, ny: number, down: boolean) => void;
-  pointerUp?: () => void;
+  pointerUp?: (nx: number, ny: number) => void;
   dispose?: () => void;
 }

@@ -256,6 +256,7 @@ export function createLineRoom(api: StageAPI): Room {
     const plate = createPlate(shoe);
     const build = createPhotoPlane(shoe.cutPhoto, 2.6, 1.95);
     build.position.y = 0.42;
+    c.userData.carrierIndex = i;
     c.add(plate.group, build);
     group.add(c);
     return { c, build, plate, index: i, hop: 0, lastFront: false };
@@ -325,6 +326,23 @@ export function createLineRoom(api: StageAPI): Room {
       const next = Math.round(api.lineDragBase! - delta);
       setTarget(next);
       useShop.getState().setLineTarget(next);
+    },
+    pointerUp: (nx, ny) => {
+      // tap (not drag) on a shoe or its plate brings it to the front
+      if (api.lineDragStart === undefined) return;
+      const moved = Math.abs(nx - api.lineDragStart);
+      api.lineDragStart = undefined;
+      if (moved > 0.012) return;
+      api.raycaster.setFromCamera(new THREE.Vector2(nx * 2 - 1, -(ny * 2 - 1)), api.camera);
+      const hits = api.raycaster.intersectObjects(carriers.map((c) => c.c), true);
+      if (!hits.length) return;
+      let o: THREE.Object3D | null = hits[0].object;
+      while (o && o.userData.carrierIndex === undefined) o = o.parent;
+      const idx = o?.userData.carrierIndex as number | undefined;
+      if (idx !== undefined) {
+        setTarget(idx);
+        useShop.getState().setLineTarget(idx);
+      }
     },
     update: (t, dt, cam, _hold, _trans, active) => {
       if (!active && Math.abs(cam - 2) > 1.2) return;

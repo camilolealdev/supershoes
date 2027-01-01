@@ -313,8 +313,7 @@ export class ShoeStage {
       const st = useShop.getState();
       st.setActiveShoe(st.activeShoe + (e.clientX < this.pointerStartX ? 1 : -1));
     }
-    void nx; void ny;
-    room?.pointerUp?.();
+    room?.pointerUp?.(nx, ny);
   };
 
   private onKey = (e: KeyboardEvent) => {

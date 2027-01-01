@@ -263,7 +263,13 @@ button { cursor: pointer; }
 .shoe-desc-line { margin: 0; font-size: 13px; line-height: 1.5; text-align: left; }
 .shoe-desc-meta { margin: 4px 0 0; font-size: 11px; opacity: 0.65; text-align: left; }
 .portrait-card { max-height: 88vh; overflow-y: auto; }
-.shoe360 { margin: 14px 0 6px; perspective: 800px; touch-action: pan-y; cursor: grab; user-select: none; }
+.shoe360 { margin: 14px 0 6px; perspective: 800px; touch-action: pan-y; cursor: grab; user-select: none; pointer-events: auto; }
+.pick-hint {
+  position: absolute; bottom: 66px; left: 50%; transform: translateX(-50%);
+  margin: 0; white-space: nowrap; text-transform: uppercase;
+  font-family: var(--wide); font-size: 10px; letter-spacing: 0.14em;
+  color: #f9e9df; opacity: 0.75;
+}
 .shoe360:active { cursor: grabbing; }
 .shoe360-stage { position: relative; height: 150px; display: grid; place-items: center; background: #f7f4ee; border-radius: 8px; overflow: hidden; }
 .shoe360-stage img { max-height: 122px; max-width: 72%; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.18)); pointer-events: none; }

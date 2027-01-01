@@ -88,6 +88,7 @@ export function ScreenOverlays() {
           </div>
           <p className="dry-line">{shoe.line}</p>
         </div>
+        <p className="pick-hint">Toca un color o desliza para cambiar el calzado</p>
         <div className="pick-dots">
           <button onClick={() => st.setActiveShoe(st.activeShoe - 1)} aria-label="Anterior">←</button>
           {SHOES.map((s, i) => (

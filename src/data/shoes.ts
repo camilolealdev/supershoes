@@ -29,7 +29,7 @@ export interface Shoe {
 }
 
 export const BRAND = {
-  name: 'SUPERSHOES',
+  name: 'SUPERBIRD SHOES',
   tagline: 'Elige un zapato y te acompaña.',
   currency: 'COP',
   sizes: [36, 37, 38, 39, 40, 41],
