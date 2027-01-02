@@ -45,8 +45,8 @@ export function SuperShoesApp() {
 
   return (
     <>
-      <canvas ref={canvasRef} className="stage-canvas" aria-label="Escena 3D de Supershoes" />
-      <main className="scroll-track" aria-label="Recorrido Supershoes">
+      <canvas ref={canvasRef} className="stage-canvas" aria-label="Escena 3D de Superbird Shoes" />
+      <main className="scroll-track" aria-label="Recorrido Superbird Shoes">
         {SCREENS.map((s) => (
           <section key={s.id} id={s.id} className="screen-slot" style={{ height: `${s.height * 100}vh` }} aria-label={s.label} />
         ))}
@@ -54,7 +54,7 @@ export function SuperShoesApp() {
       <NavWire />
       <ScreenOverlays />
       <BagPanel />
-      {!ready && <div className="first-frame-hint">SUPERSHOES · Elige un zapato y te acompaña.</div>}
+      {!ready && <div className="first-frame-hint">SUPERBIRD SHOES · Elige un zapato y te acompaña.</div>}
       {error && <div className="stage-error">No se pudo iniciar la escena 3D: {error}</div>}
       <Preloader onDone={NOOP} />
     </>

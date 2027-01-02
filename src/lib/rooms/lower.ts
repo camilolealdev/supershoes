@@ -235,7 +235,9 @@ export function createBallRoom(api: StageAPI): Room {
   group.add(pickedGroup);
 
   const resize = () => {
-    bg.scale.set(ROOM_H * 5, ROOM_H * 1.2, 1);
+    // oversized to the visible height at z=-3 so no black bands show top/bottom
+    const bh = worldHeightAt(-3) * 1.08;
+    bg.scale.set(bh * 2.2, bh, 1);
   };
   resize();
 
@@ -440,9 +442,22 @@ export function createPortraitsRoom(api: StageAPI): Room {
   return {
     group,
     resize: () => {
-      frames.forEach((f) => {
-        f.fg.position.x = f.baseX * (api.width < 6 ? 0.8 : api.width / 13.5);
-        f.fg.scale.setScalar(Math.min(api.width / 13.5, 1.05) * f.baseScale * (api.width < 6 ? 1.25 : 1));
+      const narrow = api.width < 6;
+      const factor = narrow ? 0.8 : Math.min(api.width / 13.5, 1.05);
+      frames.forEach((f, i) => {
+        if (narrow) {
+          // 3 columns on phones so every frame stays tappable and clear of the headline
+          const col = i % 3;
+          const row = Math.floor(i / 3);
+          f.baseX = ((-0.27 + col * 0.27) * api.width) / factor;
+          f.baseY = (0.1 - row * 0.13) * ROOM_H;
+        } else {
+          f.baseX = (layout[i][0] * api.width) / factor;
+          f.baseY = layout[i][1] * ROOM_H;
+        }
+        f.fg.position.x = f.baseX * factor;
+        f.fg.position.y = f.baseY;
+        f.fg.scale.setScalar(Math.min(api.width / 13.5, 1.05) * f.baseScale * (narrow ? 1.9 : 1));
       });
     },
     pointerDown: (nx, ny) => {
@@ -459,7 +474,7 @@ export function createPortraitsRoom(api: StageAPI): Room {
       frames.forEach((f, i) => {
         const selected = st.portrait === f.id;
         const dimmed = st.portrait !== null && !selected;
-        const s = Math.min(api.width / 13.5, 1.05) * f.baseScale * (api.width < 6 ? 1.25 : 1) * (selected ? 1.55 : 1);
+        const s = Math.min(api.width / 13.5, 1.05) * f.baseScale * (api.width < 6 ? 1.9 : 1) * (selected ? 1.55 : 1);
         const tx = selected ? 0 : f.baseX * (api.width < 6 ? 0.8 : Math.min(api.width / 13.5, 1.05));
         const ty = selected ? 0.1 * ROOM_H : f.baseY;
         f.fg.position.x = lerp(f.fg.position.x, tx, 0.09);
@@ -568,7 +583,7 @@ export function createStoriesRoom(api: StageAPI): Room {
 export function createNestRoom(api: StageAPI): Room {
   const group = new THREE.Group();
   const bg = createBackdrop('#ffffff');
-  const big = createBigWord('SUPERSHOES', '#e8503a', api.width * 1.3, (api.width * 1.3) / 4, -2.6);
+  const big = createBigWord('SUPERBIRD', '#e8503a', api.width * 1.3, (api.width * 1.3) / 4, -2.6);
   big.mesh.position.y = ROOM_H * 0.12;
   group.add(bg.mesh, big.mesh);
 

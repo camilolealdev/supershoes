@@ -104,6 +104,7 @@ export class ShoeStage {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color('#efe9df');
     this.scene.environmentIntensity = 0.85;
     this.camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 80);
     this.camera.position.set(0, 0, CAM_Z);
@@ -243,7 +244,7 @@ export class ShoeStage {
     const pickW = Math.min(w * 0.72, h * 0.94);
     const lineW = Math.min(w * 0.54, h * 0.74);
     const f = m.cam <= 1 ? smooth(m.cam) : smooth(m.cam - 1);
-    const a = m.cam <= 1 ? { x: w * 0.19, y: h * 0.03, pw: pickW } : { x: 0, y: -h * 0.04, pw: pickW * 0.55 };
+    const a = m.cam <= 1 ? { x: w * 0.19, y: w / h < 1 ? -h * 0.1 : h * 0.03, pw: pickW } : { x: 0, y: -h * 0.04, pw: pickW * 0.55 };
     const b = m.cam <= 1 ? { x: 0, y: -h * 0.04, pw: pickW * 0.55 } : { x: 0, y: -h * 0.05, pw: lineW };
     const bob = m.cam < 0.9 ? Math.sin(t * 1.1) * 0.05 : 0;
     this.heroRoot.position.set(lerp(a.x, b.x, f), lerp(a.y, b.y, f) + bob, -CAM_Z + 0.9);

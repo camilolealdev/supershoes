@@ -35,7 +35,8 @@ export function createBackdrop(color: string, z = -3): {
 } {
   const material = new THREE.MeshBasicMaterial({ color, depthWrite: false });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
-  mesh.scale.set(worldHeightAt(z) * 3, worldHeightAt(z), 1);
+  // 6% oversize so no black hairline ever shows during room transitions
+  mesh.scale.set(worldHeightAt(z) * 3, worldHeightAt(z) * 1.06, 1);
   mesh.position.z = z;
   mesh.renderOrder = -10;
   return { mesh, material };

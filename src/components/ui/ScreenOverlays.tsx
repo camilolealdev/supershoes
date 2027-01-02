@@ -319,11 +319,11 @@ export function ScreenOverlays() {
             <h4>Ayuda</h4>
             <span>Envío a toda Colombia</span>
             <span>Cambios en 30 días (demo)</span>
-            <a href="mailto:hola@supershoes.co">hola@supershoes.co</a>
+            <a href="mailto:hola@superbird.co">hola@superbird.co</a>
           </div>
           <div className="foot-col foot-legal">
             <h4>Legal</h4>
-            <span>© 2026 Supershoes · Demo sin cobro real</span>
+            <span>© 2026 Superbird Shoes · Demo sin cobro real</span>
             <a href="https://github.com/alagappan567/shoe-showcase" target="_blank" rel="noreferrer">Concepto Roost (CC BY)</a>
             <button onClick={() => scrollToScreen(0)}>Volver arriba ↑</button>
           </div>

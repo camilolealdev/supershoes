@@ -1,4 +1,4 @@
-# SUPERSHOES
+# SUPERBIRD SHOES
 
 **Elige un zapato y te acompaña.**
 
@@ -6,7 +6,7 @@ Tienda 3D de una sola página, en español y con precios en pesos colombianos (C
 
 ## Marca
 
-- **Nombre:** SUPERSHOES
+- **Nombre:** SUPERBIRD SHOES
 - **Idea:** trece zapatos inspirados en aves de Colombia (Colombia tiene la mayor diversidad de aves del mundo). Cada par tiene dos titulares cortos, una frase seca y una paleta propia.
 - **Voz:** directa, seca, sin rodeos. «Rojo se afirma.», «Amarillo sin permiso.», «Nadie dentro todavía.»
 - **Precios:** $199.000 – $379.000 COP. Tallas 36–41.
@@ -23,7 +23,7 @@ Tienda 3D de una sola página, en español y con precios en pesos colombianos (C
 | 4 | **Bola** | Toda la tienda en una bola de zapatos que se abre en muro infinito; filtros y compra directa. |
 | 5 | **Retratos** | Trece marcos lacados con la foto del ave y el zapato de cada una asomándose, con rótulo. Toca para entrar: ficha con datos del ave, vista 360° del zapato (arrastra para girar) y compra. |
 | 6 | **Historias** | Una caja con seis fotos y consejos reales al dorso (secar zapatos mojados, nudos de cordones, olor…). |
-| 7 | **Nido** | Todos los zapatos caen sobre SUPERSHOES con física real (Rapier); se pueden agarrar y lanzar. |
+| 7 | **Nido** | Todos los zapatos caen sobre SUPERBIRD SHOES con física real (Rapier); se pueden agarrar y lanzar. |
 
 ## Stack
 
@@ -72,4 +72,4 @@ Concepto y estructura narrativa inspirados en **Roost** (`alagappan567/shoe-show
 
 Todas son fotografías generadas por IA (estudio / editorial) para esta demo, sin materiales de terceros incorporados.
 
-`SUPERSHOES · Hecho para caminar, no para posar.`
+`SUPERBIRD SHOES · Hecho para caminar, no para posar.`
