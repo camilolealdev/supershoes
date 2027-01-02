@@ -289,7 +289,8 @@ export function createBallRoom(api: StageAPI): Room {
       if (st.ballFilter !== lastFilter) { filterFade = 1; lastFilter = st.ballFilter; }
       filterFade = Math.max(0, filterFade - dt * 2);
       const sc = Math.min(1.1, Math.max(0.55, api.width / 13.5));
-      const sphereR = 2.1 * sc;
+      // entries' sphere vectors already carry radius 2.1; this scales them (kept inside the viewport)
+      const sphereR = 0.82 * sc;
 
       for (let i = 0; i < COUNT; i++) {
         const e = entries[i];
@@ -450,7 +451,7 @@ export function createPortraitsRoom(api: StageAPI): Room {
           const col = i % 3;
           const row = Math.floor(i / 3);
           f.baseX = ((-0.27 + col * 0.27) * api.width) / factor;
-          f.baseY = (0.1 - row * 0.13) * ROOM_H;
+          f.baseY = (0.12 - row * 0.125) * ROOM_H;
         } else {
           f.baseX = (layout[i][0] * api.width) / factor;
           f.baseY = layout[i][1] * ROOM_H;
