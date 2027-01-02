@@ -196,9 +196,10 @@ export class ShoeStage {
     this.api.pointerDeltaX = 0;
     this.api.pointerDeltaY = 0;
 
-    // only draw one or two rooms in view
+    // only draw one or two rooms in view; at rest (integer cam) neighbours
+    // are fully hidden so no strip of the next/previous room bleeds in
     for (let i = 0; i < this.rooms.length; i++) {
-      const active = Math.abs(m.cam - i) < 1.05;
+      const active = Math.abs(m.cam - i) < 1.0;
       this.roomHolders[i].visible = active;
       if (active) this.rooms[i].update(t, dt, m.cam, m.hold, m.trans, m.room === i);
     }

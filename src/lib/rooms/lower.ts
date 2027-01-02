@@ -163,9 +163,13 @@ export function createWalkRoom(api: StageAPI): Room {
 export function createBallRoom(api: StageAPI): Room {
   const group = new THREE.Group();
   const [bc, bctx] = makeCanvas(1024, 1024);
-  bctx.fillStyle = '#f3f3f0';
+  // warm mid-grey backdrop so the white Garza (and other pale shoes) read clearly
+  const bgGrad = bctx.createRadialGradient(512, 512, 120, 512, 512, 760);
+  bgGrad.addColorStop(0, '#eae4d8');
+  bgGrad.addColorStop(1, '#d9d1c1');
+  bctx.fillStyle = bgGrad;
   bctx.fillRect(0, 0, 1024, 1024);
-  bctx.strokeStyle = 'rgba(23,18,15,0.09)';
+  bctx.strokeStyle = 'rgba(23,18,15,0.14)';
   bctx.lineWidth = 1.5;
   for (let i = 0; i < 16; i++) {
     bctx.beginPath();
@@ -338,7 +342,7 @@ export function createBallRoom(api: StageAPI): Room {
 /** Room 5 — Retratos: a gallery wall of lacquered frames, one per shoe. */
 export function createPortraitsRoom(api: StageAPI): Room {
   const group = new THREE.Group();
-  const bg = createBackdrop('#ffffff');
+  const bg = createBackdrop('#f4f0e8');
   group.add(bg.mesh);
 
   const shapes = ['arch', 'round', 'rect'] as const;

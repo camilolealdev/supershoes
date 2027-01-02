@@ -40,14 +40,14 @@ export const formatCOP = (value: number): string =>
   '$' + Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 export const SCREENS = [
-  { id: 'elige', label: 'Elige', height: 1 },
+  { id: 'elige', label: 'Elige', height: 1.4 },
   { id: 'mira', label: 'Mira', height: 2.6 },
-  { id: 'fila', label: 'Fila', height: 1 },
+  { id: 'fila', label: 'Fila', height: 1.5 },
   { id: 'camina', label: 'Camina', height: 2.4 },
-  { id: 'bola', label: 'Bola', height: 1 },
-  { id: 'retratos', label: 'Retratos', height: 1 },
+  { id: 'bola', label: 'Bola', height: 1.6 },
+  { id: 'retratos', label: 'Retratos', height: 1.6 },
   { id: 'historias', label: 'Historias', height: 2.6 },
-  { id: 'nido', label: 'Nido', height: 1 },
+  { id: 'nido', label: 'Nido', height: 1.4 },
 ] as const;
 
 export type ScreenId = (typeof SCREENS)[number]['id'];

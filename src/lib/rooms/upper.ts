@@ -189,10 +189,10 @@ export function createPickRoom(api: StageAPI): Room {
   };
 }
 
-/** Room 1 — Mira: white studio, named plate. Hero shoe explodes into five layers above it. */
+/** Room 1 — Mira: warm off-white studio (keeps the white Garza readable), named plate. */
 export function createLookRoom(api: StageAPI): Room {
   const group = new THREE.Group();
-  const bg = createBackdrop('#ffffff');
+  const bg = createBackdrop('#f5f1e9');
   group.add(bg.mesh);
   let plate: { group: THREE.Group; dispose: () => void } | null = null;
   let plateShoe = -1;
